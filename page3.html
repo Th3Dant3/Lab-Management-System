@@ -1,49 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
   <script src="authGuard.js"></script>
-<meta charset="UTF-8"/>
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Investigation Hold Dashboard</title>
-  <link rel="stylesheet" href="style-page3.css"/>
+  <title>Investigation Operations Center | V2.0</title>
+  <link rel="stylesheet" href="style-page3.css?v=ih200"/>
 </head>
 <body>
+<script>try{const p=JSON.parse(localStorage.getItem("ihAppearance17")||"{}");document.documentElement.dataset.theme=["blue","teal","amber","purple","light","graphite"].includes(p.theme)?p.theme:"blue";document.documentElement.dataset.motion=p.motion===false?"off":"on";document.documentElement.dataset.sidebar=p.collapsed?"compact":"full";}catch(e){document.documentElement.dataset.theme="blue";}</script>
 
-<main class="wrap">
+<div id="ihStartup" aria-hidden="true"><div class="ih-start-brand"><div class="ih-start-logo">IH</div><strong>INVESTIGATION</strong><span>OPERATIONS CENTER</span><div class="ih-start-track"><i></i></div><small>Opening workspace</small></div></div>
+<button type="button" id="mobileScrim" aria-label="Close navigation"></button><aside class="ops-sidebar" id="workspaceNavigation"><div class="ops-brand"><span class="ops-mark">IH</span><div><b>Investigation</b><small>OPERATIONS CENTER · V2.0</small></div></div><div class="ops-nav-label">WORKSPACE</div><nav class="ops-nav" aria-label="Workspace"><button type="button" data-workspace="reasons" title="Overview" aria-label="Overview"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="workspace-label">Overview</span></button><button type="button" data-workspace="cases" title="Case Center" aria-label="Case Center"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span class="workspace-label">Case Center</span></button><button type="button" data-workspace="root" title="Root Causes" aria-label="Root Causes"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="workspace-label">Root Causes</span></button><button type="button" data-workspace="shifts" title="Shift Performance" aria-label="Shift Performance"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 5a3 3 0 0 1 0 6m1 3a6 6 0 0 1 4 6"/></svg><span class="workspace-label">Shift Performance</span></button><button type="button" data-workspace="trend" title="Trends & History" aria-label="Trends & History"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 4 3 6-8"/></svg><span class="workspace-label">Trends & History</span></button><button type="button" data-workspace="pipeline" title="Job Journey" aria-label="Job Journey"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M5 7v6a6 6 0 0 0 6 6h6M11 5h8v8"/></svg><span class="workspace-label">Job Journey</span></button><button type="button" data-workspace="reports" title="Management Reports" aria-label="Management Reports"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg><span class="workspace-label">Management Reports</span></button><button type="button" data-workspace="recovery" title="Recovery Simulator" aria-label="Recovery Simulator"><svg class="workspace-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg><span class="workspace-label">Recovery Simulator</span></button></nav><div class="ops-side-bottom"><button class="nav-back" onclick="goDashboard()">← Main Dashboard</button><small>ZENNI USA / QUALITY OPERATIONS</small></div></aside><main class="wrap">
 
   <!-- TOP NAV -->
-  <nav class="topnav">
-    <button class="nav-back" onclick="goDashboard()">← Dashboard</button>
-    <div class="nav-brand">INV · HOLD · OPS</div>
+  <nav class="topnav"><div class="appearance-actions"><button type="button" id="sidebarToggle" aria-controls="workspaceNavigation" class="appearance-button" aria-label="Toggle sidebar" aria-expanded="true">☰</button><button type="button" id="appearanceOpen" class="appearance-button" aria-haspopup="dialog">⚙ Appearance</button></div>
+    <button class="nav-back top-return" onclick="goDashboard()">← Dashboard</button>
+    <div class="ops-heading"><small>QUALITY OPERATIONS / INVESTIGATION</small><h1 id="workspaceTitle">Investigation Overview</h1></div>
     <div class="nav-live">
-      <span class="live-dot"></span>
-      <span>Live</span>
+      <span class="live-dot" id="connectionDot"></span>
+      <span id="connectionState" role="status">Connecting…</span>
     </div>
   </nav>
 
-  <!-- HEADER -->
-  <header class="hdr">
-    <div class="hdr-left">
-      <div class="hdr-tag">Operational Review</div>
-      <h1 class="hdr-title">Investigation <em>Hold</em> Dashboard</h1>
-      <p class="hdr-sub">Exception monitoring &amp; root cause analysis</p>
+  <!-- HERO ROW: hero metric + condensed stat strip (replaces header-stats + 5-card KPI row + telemetry strip) -->
+  <section class="hero-row" data-overview>
+
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="hero-eyebrow">Selected report scope</span>
+        <div class="hero-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        </div>
+      </div>
+      <div>
+        <div class="hero-value" id="activeHolds">—</div>
+        <div class="hero-sub">Reported active holds · <span id="lastUpdated">—</span></div>
+      </div>
+      <div class="hero-bar"><div class="hero-fill" id="activeBar"></div></div>
     </div>
-    <div class="hdr-right">
-      <div class="hdr-stat">
-        <div class="hdr-sl">Status</div>
-        <div class="hdr-sv green" id="headerStatus">—</div>
+
+    <div class="stat-strip">
+      <div class="stat-tile" id="statCoverage">
+        <div class="stat-tile-top">
+          <span class="stat-label">Coverage</span>
+          <div class="stat-icon c-blue">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></svg>
+          </div>
+        </div>
+        <div class="stat-value" id="coveragePct">—</div>
       </div>
-      <div class="hdr-stat">
-        <div class="hdr-sl">Coverage</div>
-        <div class="hdr-sv white" id="headerCoverage">—</div>
+
+      <div class="stat-tile" id="statDelay">
+        <div class="stat-tile-top">
+          <span class="stat-label">Avg delay</span>
+          <div class="stat-icon c-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+        </div>
+        <div class="stat-value sm" id="avgArrivalDelayDays">—</div>
       </div>
-      <div class="hdr-stat">
-        <div class="hdr-sl">Last sync</div>
-        <div class="hdr-sv sm" id="headerSync">—</div>
+
+      <div class="stat-tile" id="statInvestigation">
+        <div class="stat-tile-top">
+          <span class="stat-label">Avg investigation</span>
+          <div class="stat-icon c-purple">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a8 8 0 1 0 5.3 14L21 21"/></svg>
+          </div>
+        </div>
+        <div class="stat-value sm" id="avgInvestigationTime">—</div>
+      </div>
+
+      <div class="stat-tile status-tile" id="statStatus">
+        <div class="stat-tile-top">
+          <span class="stat-label">Report status</span>
+          <div class="stat-icon c-green">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+        </div>
+        <div class="stat-value sm" id="headerStatus">—</div>
       </div>
     </div>
-  </header>
+  </section>
+
+  <!-- Hidden mirrors JS still writes to (kept for compatibility, not shown separately) -->
+  <span id="headerActiveHolds" style="display:none;"></span>
+  <span id="headerCoverage" style="display:none;"></span>
+  <span id="headerAvgDelay" style="display:none;"></span>
+  <span id="headerSync" style="display:none;"></span>
+  <span id="evaluatedCount" style="display:none;"></span>
 
   <!-- FILTER BAR -->
   <section class="filterbar">
@@ -51,7 +96,7 @@
       <label class="fb-lbl">Report date</label>
       <div class="fb-inputs">
         <input type="date" id="dateFilter" class="fb-date"/>
-        <button id="clearDate" class="fb-clear">✕ Clear</button>
+        <button id="opsRefresh" class="fb-clear">Refresh</button><button id="clearDate" class="fb-clear">✕ Clear</button>
       </div>
     </div>
     <div class="fb-divider"></div>
@@ -62,71 +107,49 @@
     </div>
   </section>
 
-  <!-- PRIMARY KPIs -->
-  <section class="kpi4">
-    <div class="kcard hero">
-      <div class="kc-label">Active holds</div>
-      <div class="kc-val" id="activeHolds">—</div>
-      <div class="kc-bar"><div class="kc-fill" id="activeBar"></div></div>
+  <!-- SHIFT PERFORMANCE — collapsible, closed by default -->
+  <section class="collapsible" id="shiftPanel">
+    <div class="collapsible-head" onclick="document.getElementById('shiftPanel').classList.toggle('open')">
+      <div class="collapsible-title">
+        <span class="tag">Shift performance · selected scope</span>
+      </div>
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
-    <div class="kcard">
-      <div class="kc-label">Total evaluated</div>
-      <div class="kc-val" id="evaluatedCount">—</div>
-    </div>
-    <div class="kcard">
-      <div class="kc-label">Coverage</div>
-      <div class="kc-val" id="coveragePct">—</div>
-    </div>
-    <div class="kcard">
-      <div class="kc-label">Last refresh</div>
-      <div class="kc-val sm" id="lastUpdated">—</div>
+    <div class="collapsible-body">
+      <div class="collapsible-inner">
+        <div class="ops-section-head"><div><small>WORKFORCE INTELLIGENCE</small><h2>Shift comparison</h2><p>Completed investigations in the selected report. Grouped by recorded shift, not calendar weekday.</p></div></div><div id="shiftIntelKpis" class="cause-kpis"></div><div id="shiftIntelCards" class="shift-intel-grid"></div><p class="aging-note">Volume is not productivity: staffing hours and workload exposure are not available. Same-day resolution means arrival and completion on the same calendar date. Missing intervals are excluded from averages.</p><h3 class="shift-subhead">Recorded shift detail</h3><div class="tbl-wrap"><table class="dtbl shift-compare-table"><thead><tr><th>Shift</th><th>Completed</th><th>Share</th><th>Same-day resolution</th><th>Avg transit</th><th>Avg investigation</th><th>Cases</th></tr></thead><tbody id="shiftIntelRows"></tbody></table></div><details class="shift-legacy"><summary>Original API shift metrics</summary><div id="shiftStatsWrap"></div></details>
+      </div>
     </div>
   </section>
 
-  <!-- SECONDARY KPIs -->
-  <section class="kpi7">
-    <div class="ksm">
-      <div class="ksm-label">Avg investigation</div>
-      <div class="ksm-val" id="avgInvestigationTime">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Arrive to Inv Hold</div>
-      <div class="ksm-val" id="arrivedToday">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Evaluated completed</div>
-      <div class="ksm-val" id="evaluatedToday">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Previous scan</div>
-      <div class="ksm-val" id="priorDayIntake">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Avg delay</div>
-      <div class="ksm-val" id="avgArrivalDelayDays">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Oldest</div>
-      <div class="ksm-val mono" id="oldestInvestigation">—</div>
-    </div>
-    <div class="ksm">
-      <div class="ksm-label">Latest</div>
-      <div class="ksm-val mono" id="latestInvestigation">—</div>
+  <!-- Today snapshot: was a separate 5-item telemetry strip; kept as small reference row -->
+  <section class="section" data-overview style="padding:12px 20px;">
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:12px;color:var(--t-mid);">
+      <span>Prior-day scan completions: <b id="priorDayIntake" style="color:var(--t-hi);">—</b></span>
+      <span>Arrived: <b id="arrivedToday" style="color:var(--t-hi);">—</b></span>
+      <span>Evaluated completed: <b id="evaluatedToday" style="color:var(--t-hi);">—</b></span>
+      <span>Oldest investigation: <b id="oldestInvestigation" style="color:var(--t-hi);">—</b></span>
+      <span>Latest investigation: <b id="latestInvestigation" style="color:var(--t-hi);">—</b></span>
     </div>
   </section>
 
-  <!-- SHIFT PERFORMANCE -->
-  <section class="section">
-    <div class="sec-eyebrow">Shift performance</div>
-    <div id="shiftStatsWrap"></div>
+  <section class="section layout-settings" data-overview>
+    <details id="layoutPanel"><summary>Customize overview <span id="layoutStatus" role="status">Personal workspace</span></summary>
+      <p class="aging-note">Arrange your insight cards. Changes affect only this browser; live metrics and report filters are unchanged.</p>
+      <div class="case-tools"><label>Columns <select id="layoutColumns"><option value="auto">Automatic</option><option value="1">One</option><option value="2">Two</option><option value="3">Three</option></select></label><label>Density <select id="layoutDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><button type="button" id="layoutReset">Reset layout</button></div>
+      <div id="layoutOptions" class="layout-options"></div>
+    </details>
   </section>
-
   <!-- INSIGHTS -->
-  <section class="insights-wrap">
-    <div class="ins-header">
+  <section id="casesView" class="section ops-workspace" style="display:none"><div class="ops-section-head"><div><small>CASE MANAGEMENT / READ ONLY</small><h2>RX Case Center</h2><p>Search records returned for the selected date and year. Clear the date for wider search.</p></div><strong id="caseCount">—</strong></div><details class="aging-panel" id="backlogPanel"><summary class="backlog-toggle"><span>Current backlog · all-time open records</span><strong id="backlogCompact">Waiting for tracker</strong></summary><div class="backlog-content"><div class="ops-section-head"><div><small>AGING &amp; RISK / CURRENT BACKLOG</small><h2>Priority monitor</h2><p id="agingStatus" role="status">Waiting for all-time tracker records.</p></div><button type="button" class="case-open" id="agingRefresh">Refresh backlog</button></div><div class="aging-grid" id="agingCards"></div><div class="aging-summary"><span id="agingStages">—</span><strong id="agingOldest">—</strong></div><p class="aging-note">Calendar-day age in Eastern time, not exact elapsed hours. Awaiting arrival uses previous scan; received cases use arrival. Proposed risk bands: 0, 1, 2, 3+ days. Unknown dates are not treated as zero.</p><div class="case-tools"><select id="agingFilter" aria-label="Risk filter"><option value="all">All open records</option><option value="normal">Normal</option><option value="watch">Watch</option><option value="critical">Critical</option><option value="escalation">Escalation</option><option value="unknown">Unknown age</option></select><select id="agingStage" aria-label="Stage filter"><option value="all">All stages</option><option value="transit">Awaiting arrival</option><option value="received">Awaiting evaluation</option><option value="unknown">Unknown stage</option></select></div><div class="tbl-wrap"><table class="dtbl"><thead><tr><th>RX</th><th>Stage</th><th>Age</th><th>Priority</th><th>Reason</th><th>Details</th></tr></thead><tbody id="agingRows"></tbody></table></div><div class="case-pages"><button id="agingPrev">Previous</button><span id="agingPage">—</span><button id="agingNext">Next</button></div><div id="agingDetail" class="case-detail" hidden></div></div></details><h3>Historical aging intelligence</h3><div class="history-aging"><div class="case-tools"><label> Aging mode <select id="historyMode"><option value="arrival">Arrival aging</option><option value="investigation">Investigation aging</option><option value="total">Total journey</option></select></label><label>Sort <select id="historySort"><option value="longest">Longest first</option><option value="shortest">Shortest first</option><option value="original">Report order</option></select></label></div><div id="historyCards" class="history-grid"></div><div id="historyBar" class="history-bar"></div><p id="historySummary" class="aging-note" role="status"></p></div><h3>Report case search</h3><div id="caseShiftFilter" class="case-tools" hidden><span id="caseShiftLabel"></span><button id="caseShiftClear" type="button">Clear shift ×</button></div><div id="caseReasonFilter" class="case-tools" hidden><span id="caseReasonLabel"></span><button id="caseReasonClear" type="button">Clear reason filter</button></div><div class="case-tools"><input id="caseSearch" type="search" placeholder="Search RX, reason, operator or destination" aria-label="Search cases"><select id="caseStatus" aria-label="Case status"><option value="all">All records</option><option value="open">No completion recorded</option><option value="complete">Completed</option></select><select id="historyBand" aria-label="Aging filter"><option value="all">All aging</option><option value="zero">Under 1 day</option><option value="short">1–2 days</option><option value="medium">Over 2–5 days</option><option value="long">Over 5 days</option><option value="unknown">Unavailable</option></select></div><div class="case-layout"><div class="tbl-wrap"><table class="dtbl case-table"><thead><tr><th>RX</th><th>Status</th><th>Reason</th><th>Transit</th><th>Investigation</th><th>Total journey</th><th>Details</th></tr></thead><tbody id="caseRows"></tbody></table><div class="case-pages"><button id="casePrev">Previous</button><span id="casePage"></span><button id="caseNext">Next</button></div></div><aside id="caseDetail" class="case-detail">Select a case to inspect its recorded journey.</aside></div></section><section id="rootView" class="section ops-workspace" style="display:none">
+<div class="ops-section-head"><div><small>CAUSE INTELLIGENCE</small><h2>Root Cause Intelligence</h2><p>Completed records in the selected report. Original reason labels preserved.</p></div></div>
+<div id="causeKpis" class="cause-kpis"></div>
+<div class="cause-grid"><div class="cause-panel"><h3>Investigation drivers</h3><p class="aging-note">Ranked by volume or recorded delay impact. Select a reason to inspect.</p><div class="case-tools"><input id="causeSearch" type="search" placeholder="Find a reason" aria-label="Find a reason"><select id="causeSort" aria-label="Rank reasons"><option value="count">Most cases</option><option value="transit">Total transit days</option><option value="hold">Total investigation days</option><option value="avg">Average journey days</option></select></div><div id="causeRank" class="cause-rank"></div></div><div class="cause-panel" id="causeDetail" aria-live="polite"></div></div>
+<div class="case-tools"><button data-open-tab="sent">Return destinations →</button><button data-open-tab="delay">Arrival delay →</button></div></section><section class="insights-wrap">
+    <div class="ins-header" id="insHeader">
       <div>
         <h2 class="ins-title">Investigation Insights</h2>
-        <p class="ins-sub">Root causes · Return destinations · Delay patterns</p>
+        <p class="ins-sub">Root causes · Return destinations · Delay patterns · Trend · Job journey</p>
       </div>
       <div class="ins-tabs">
         <button id="tabReasons" class="ins-tab active">⚡ Root causes</button>
@@ -137,9 +160,130 @@
       </div>
     </div>
 
-    <!-- ROOT CAUSES -->
+    <!-- ROOT CAUSES OVERVIEW -->
     <div id="reasonsView" style="display:block;">
-      <div id="reasonBubbles"></div>
+      <div class="intel-overview-grid">
+
+        <article class="intel-card intel-root">
+          <div class="intel-card-head">
+            <div>
+              <div class="intel-eyebrow">Top Root Causes</div>
+              <div class="intel-title">Investigation Drivers</div>
+            </div>
+            <div class="intel-icon green">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            </div>
+          </div>
+          <div id="reasonBubbles"></div>
+        </article>
+
+        <article class="intel-card intel-returned">
+          <div class="intel-card-head">
+            <div>
+              <div class="intel-eyebrow">Returned To</div>
+              <div class="intel-title">Destination Mix</div>
+            </div>
+            <div class="intel-icon cyan">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a4 4 0 0 1 4 4v7"/></svg>
+            </div>
+          </div>
+          <div class="intel-donut-wrap">
+            <div class="intel-donut" id="returnedDonut">
+              <div class="intel-donut-core">
+                <strong id="returnedTotal">—</strong>
+                <span>Jobs</span>
+              </div>
+            </div>
+            <div class="intel-legend" id="returnedLegend"></div>
+          </div>
+          <button class="intel-link" data-open-tab="sent">View returned-to details <span>→</span></button>
+        </article>
+
+        <article class="intel-card intel-delay">
+          <div class="intel-card-head">
+            <div>
+              <div class="intel-eyebrow">Delay Overview</div>
+              <div class="intel-title">Arrival Delay</div>
+            </div>
+            <div class="intel-icon amber">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+          </div>
+          <div class="intel-delay-layout">
+            <div class="intel-delay-ring" id="delayDonut">
+              <div class="intel-donut-core">
+                <strong id="delayTotal">—</strong>
+                <span>Jobs</span>
+              </div>
+            </div>
+            <div class="intel-delay-buckets">
+              <div class="intel-delay-mini good">
+                <span>1–2 Days</span><strong id="compactDelay12">0</strong><small id="compactDelay12Pct">0%</small>
+              </div>
+              <div class="intel-delay-mini warn">
+                <span>3–5 Days</span><strong id="compactDelay35">0</strong><small id="compactDelay35Pct">0%</small>
+              </div>
+              <div class="intel-delay-mini bad">
+                <span>5+ Days</span><strong id="compactDelay5p">0</strong><small id="compactDelay5pPct">0%</small>
+              </div>
+            </div>
+          </div>
+          <button class="intel-link amber-link" data-open-tab="delay">View delay details <span>→</span></button>
+        </article>
+
+        <article class="intel-card intel-trend">
+          <div class="intel-card-head">
+            <div>
+              <div class="intel-eyebrow">Trend</div>
+              <div class="intel-title">Last 30 Days</div>
+            </div>
+            <div class="intel-icon blue">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"/></svg>
+            </div>
+          </div>
+          <div class="mini-trend-legend">
+            <span><i class="scan"></i>Previous Scan</span>
+            <span><i class="arrive"></i>Arrived</span>
+            <span><i class="eval"></i>Evaluated</span>
+          </div>
+          <div class="mini-trend-bars" id="miniTrendBars"></div>
+          <button class="intel-link" data-open-tab="trend">View full trend analysis <span>→</span></button>
+        </article>
+
+        <article class="intel-card intel-journey">
+          <div class="intel-card-head">
+            <div>
+              <div class="intel-eyebrow">Job Journey</div>
+              <div class="intel-title">Pipeline Overview</div>
+            </div>
+            <div class="intel-icon purple">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </div>
+          </div>
+
+          <div class="journey-mini">
+            <div class="journey-node blue"><b>▣</b><span>Scan</span></div>
+            <div class="journey-arrow">→</div>
+            <div class="journey-node green"><b>⇥</b><span>Transit</span></div>
+            <div class="journey-arrow">→</div>
+            <div class="journey-node amber"><b>▦</b><span>Received</span></div>
+            <div class="journey-arrow">→</div>
+            <div class="journey-node orange"><b>⌕</b><span>Investigation</span></div>
+            <div class="journey-arrow">→</div>
+            <div class="journey-node purple"><b>✓</b><span>Resolved</span></div>
+          </div>
+
+          <div class="journey-stats">
+            <div><span>Previous Scan</span><strong id="miniJourneyScan">—</strong></div>
+            <div><span>Received</span><strong id="miniJourneyArrived">—</strong></div>
+            <div><span>Avg Investigation</span><strong id="miniJourneyAvg">—</strong></div>
+            <div><span>Resolved</span><strong id="miniJourneyResolved">—</strong></div>
+          </div>
+
+          <button class="intel-link purple-link" data-open-tab="pipeline">View full job journey <span>→</span></button>
+        </article>
+
+      </div>
     </div>
 
     <!-- RETURNED TO -->
@@ -196,6 +340,7 @@
         </div>
       </div>
     </div>
+
     <!-- TREND TAB -->
     <div id="trendView" style="display:none;">
       <div class="trend-tab-inner">
@@ -238,7 +383,6 @@
     <!-- PIPELINE TAB -->
     <div id="pipelineView" style="display:none;">
 
-      <!-- STAGE SUMMARY -->
       <div class="pipe-stages">
         <div class="pipe-stage pipe-stage-scan">
           <div class="pipe-stage-icon">
@@ -257,10 +401,9 @@
             <div class="pipe-connector-label">Transit time</div>
             <div class="pipe-connector-val blue" id="pipeGap1">—</div>
           </div>
-          <div class="pipe-connector-arrow">→</div>
         </div>
         <div class="pipe-stage pipe-stage-arrive">
-          <div class="pipe-stage-icon" style="background:rgba(0,232,122,.1);color:#00e87a;border-color:rgba(0,232,122,.2)">
+          <div class="pipe-stage-icon" style="background:rgba(47,224,135,.1);color:#2fe087;border-color:rgba(47,224,135,.2)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
@@ -270,12 +413,11 @@
           <div class="pipe-stage-sub">rx jobs received</div>
         </div>
         <div class="pipe-connector">
-          <div class="pipe-connector-line" style="background:linear-gradient(90deg,#00e87a,#f5a623)"></div>
+          <div class="pipe-connector-line" style="background:linear-gradient(90deg,#2fe087,#f5a623)"></div>
           <div class="pipe-connector-gap">
             <div class="pipe-connector-label">Investigation time</div>
             <div class="pipe-connector-val amber" id="pipeGap2">—</div>
           </div>
-          <div class="pipe-connector-arrow">→</div>
         </div>
         <div class="pipe-stage pipe-stage-hold">
           <div class="pipe-stage-icon" style="background:rgba(245,166,35,.1);color:#f5a623;border-color:rgba(245,166,35,.2)">
@@ -289,17 +431,15 @@
         </div>
       </div>
 
-      <!-- LEGEND -->
       <div class="pipe-legend">
         <div class="pipe-leg-item"><div class="pipe-leg-sq" style="background:#1e3a5a"></div>Transit delay</div>
-        <div class="pipe-leg-item"><div class="pipe-leg-sq" style="background:#00e87a"></div>Received at IH</div>
+        <div class="pipe-leg-item"><div class="pipe-leg-sq" style="background:#2fe087"></div>Received at IH</div>
         <div class="pipe-leg-item"><div class="pipe-leg-sq" style="background:#3a2808"></div>Investigation duration</div>
         <div class="pipe-leg-item"><span class="gbadge gbadge-ok">≤1d</span>On time</div>
         <div class="pipe-leg-item"><span class="gbadge gbadge-warn">2–3d</span>Moderate delay</div>
         <div class="pipe-leg-item"><span class="gbadge gbadge-bad">4d+</span>Critical delay</div>
       </div>
 
-      <!-- JOB TABLE -->
       <div class="pipe-tbl-wrap">
         <table class="pipe-tbl">
           <thead>
@@ -322,18 +462,41 @@
 
   </section>
 
+<section id="reportsView" class="section ops-workspace" hidden>
+<div class="ops-section-head"><div><small>MANAGEMENT INTELLIGENCE</small><h2>Daily &amp; Weekly Reports</h2><p>Independent report period · all-time tracker read · Eastern calendar dates.</p></div><button class="case-open" id="reportRefresh">Refresh report data</button></div>
+<div class="case-tools"><label>Period <select id="reportMode"><option value="daily">Daily</option><option value="weekly">Weekly (Mon–Sun)</option></select></label><label>Reference date <input type="date" id="reportDate"></label><button id="reportPrev">Previous period</button><button id="reportNext">Next period</button><button id="reportExport" disabled>Export summary CSV</button><button id="reportPrint" disabled>Print report</button></div>
+<p id="reportStatus" role="status" class="aging-note">Waiting for report data.</p><h3 id="reportPeriod"></h3><div id="reportKpis" class="report-kpis"></div>
+<div class="report-grid"><article class="cause-panel"><h3>Daily activity</h3><div id="reportFlow"></div></article><article class="cause-panel"><h3>Leading reasons · completed cases</h3><div id="reportReasons"></div></article><article class="cause-panel"><h3>Return destinations</h3><div id="reportDestinations"></div></article><article class="cause-panel"><h3>Recorded shift mix</h3><div id="reportShifts"></div></article></div>
+<article class="cause-panel"><h3>Daily breakdown</h3><div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Date</th><th>Previous scans</th><th>Arrivals</th><th>Completed</th><th>Avg investigation</th></tr></thead><tbody id="reportRows"></tbody></table></div></article><p class="aging-note">Counts are tracker rows, not deduplicated RX numbers. Events use their own dates; arrivals and completions can refer to different cases. Duration uses valid arrival-to-completion calendar days for completed cases. No staffing productivity or historical physical backlog is inferred. Current day/week may be incomplete.</p></section>
+<section id="recoveryView" class="section ops-workspace" hidden>
+<div class="ops-section-head"><div><small>PLANNING / WHAT-IF</small><h2>Backlog Recovery Simulator</h2><p>Read-only scenario planning · no changes to tracker records.</p></div><button class="case-open" id="recoveryRefresh">Refresh backlog</button></div>
+<p id="recoveryStatus" class="aging-note" role="status"></p><div class="report-kpis" id="recoveryLive"></div>
+<div class="report-grid"><article class="cause-panel"><h3>Scenario assumptions</h3><div class="recovery-fields"><label>Starting backlog source<select id="recSource"><option value="live">Reported open records</option><option value="manual">Manual scenario</option></select></label><label>Manual starting backlog<input id="recManual" type="number" min="0" max="1000000" step="1" value="0" disabled></label><label>Evaluators<input id="recStaff" type="number" min="0" max="1000" step="1" value="2"></label><label>Evaluations / person / productive hour<input id="recRate" type="number" min="0" max="1000" step="any" value="2"></label><label>Productive hours / day<input id="recHours" type="number" min="0" max="24" step="any" value="8"></label><label>New arrivals / day<input id="recIncoming" type="number" min="0" max="1000000" step="1" value="10"></label><label>Planning horizon (days)<input id="recDays" type="number" min="1" max="90" step="1" value="7"></label></div><p class="aging-note">Editable example assumptions, not measured LMS standards. Every modeled day is a working day; arrivals are available before evaluation.</p><button class="case-open" id="recReset">Reset assumptions</button></article><article class="cause-panel"><h3>Recovery outlook</h3><div id="recKpis" class="cause-metrics"></div><p id="recMessage" class="aging-note" role="status"></p><h3>Backlog trajectory</h3><div id="recChart"></div></article></div>
+<article class="cause-panel"><h3>Day-by-day recovery plan</h3><div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Day</th><th>Starting backlog</th><th>New arrivals</th><th>Evaluated</th><th>Ending backlog</th></tr></thead><tbody id="recRows"></tbody></table></div></article><p class="aging-note">The live baseline includes all reported open tracker rows, including jobs awaiting arrival; it assumes they become available for evaluation at the start. This is a capacity scenario, not an attendance or physical WIP forecast. No deduplication of RX records, shift calendar, downtime or arrival timing is modeled.</p></section>
   <!-- FOOTER -->
   <div class="page-foot">
     <button class="nav-back" onclick="goDashboard()">← Dashboard</button>
-    <div class="foot-stamp">INV-HOLD · OPS System</div>
+    <div class="foot-stamp">INV-HOLD · OPS System · V2.0</div>
   </div>
 
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script src="page3.js"></script>
+<script src="page3.js?v=ih200"></script>
 <script>
 function goDashboard() { window.location.href = "index.html"; }
+
+/* Keep the status tile amber when there are active holds (JS sets text; this just colors it) */
+(function watchStatus(){
+  const el = document.getElementById('headerStatus');
+  const tile = document.getElementById('statStatus');
+  if (!el || !tile) return;
+  const obs = new MutationObserver(() => {
+    tile.classList.toggle('is-active', el.textContent.includes('ACTIVE'));
+  });
+  obs.observe(el, { childList:true });
+})();
 </script>
+<dialog id="appearanceDialog" aria-labelledby="appearanceTitle"><div class="appearance-head"><div><small>PERSONAL WORKSPACE · V2.0</small><h2 id="appearanceTitle">Appearance & motion</h2></div><button type="button" id="appearanceClose" class="appearance-button" aria-label="Close appearance">✕</button></div><p>Choose a color theme. Operational status colors remain distinct.</p><div id="themeChoices" class="theme-choices"></div><label class="motion-option"><input id="motionToggle" type="checkbox" checked> Enable interface animations</label><p class="appearance-note">System reduced-motion preferences are always respected. Settings are stored on this browser.</p><button type="button" id="appearanceReset" class="appearance-button">Restore Executive Blue defaults</button></dialog>
 </body>
 </html>
