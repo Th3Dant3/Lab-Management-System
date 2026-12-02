@@ -39,7 +39,7 @@
 <div class="wz-tabs"><button type="button" data-go="1">1 · PPC Setup</button><button type="button" data-go="2">2 · Fill Request Form</button><button type="button" data-go="3">3 · Review &amp; Submit</button></div>
 <div class="wz-body">
 <section class="wz-card" data-panel="1"><div class="wz-ch"><b>1 · PPC Setup</b><span>Department · WI · Number</span></div><div class="wz-f">
-<label>Requesting Department<select id="rqDept"><option value="">Choose department</option><option value="SUR">Surface — SUR</option><option value="FIN">Finish — FIN</option><option value="AR">AR — AR</option><option value="INV">Inventory — INV</option><option value="DST">Distribution — DST</option><option value="CS">Customer Service — CS</option><option value="GEN">Lab Wide — GEN</option><option value="MTC">Maintenance — MTC</option></select></label>
+<label>Requesting Department<select id="rqDept"><option value="">Choose department</option><option value="SUR">Surface — SUR</option><option value="FIN">Finish — FIN</option><option value="AR">AR — AR</option><option value="INV">Inventory — INV</option><option value="DST">Distribution — DST</option><option value="CS">Customer Service — CS</option><option value="GEN">Lab Wide — GEN</option><option value="MTC">Maintenance — MTC</option><option value="ENG">Engineering — ENG</option><option value="SAFETY">Safety — SAFETY</option></select></label>
 <label>PPC Action<select id="rqAction"><option value="NEW">Create NEW PPC</option><option value="REF">Use REFERENCE PPC (new request based on an earlier PPC)</option></select></label>
 <label id="rqExistWrap" hidden>Reference PPC<select id="rqExist"></select></label>
 <label>Document / WI number(s)<textarea id="rqWi" rows="2"></textarea><small id="rqWiHelp"></small></label>
@@ -72,7 +72,7 @@
 <div class="wz-tabs"><button type="button" data-go="1">1 · Test Setup</button><button type="button" data-go="2">2 · Fill Test Form</button><button type="button" data-go="3">3 · Review &amp; Submit</button></div>
 <div class="wz-body">
 <section class="wz-card" data-panel="1"><div class="wz-ch"><b>1 · PPC Test Setup</b><span>Choose PPC · Schedule · Owner</span></div><div class="wz-f">
-<label>Department<select id="tsDept"><option value="">Choose department</option><option value="SUR">Surface — SUR</option><option value="FIN">Finish — FIN</option><option value="AR">AR — AR</option><option value="INV">Inventory — INV</option><option value="DST">Distribution — DST</option><option value="CS">Customer Service — CS</option><option value="GEN">Lab Wide — GEN</option><option value="MTC">Maintenance — MTC</option></select></label>
+<label>Department<select id="tsDept"><option value="">Choose department</option><option value="SUR">Surface — SUR</option><option value="FIN">Finish — FIN</option><option value="AR">AR — AR</option><option value="INV">Inventory — INV</option><option value="DST">Distribution — DST</option><option value="CS">Customer Service — CS</option><option value="GEN">Lab Wide — GEN</option><option value="MTC">Maintenance — MTC</option><option value="ENG">Engineering — ENG</option><option value="SAFETY">Safety — SAFETY</option></select></label>
 <label>Existing PPC<select id="tsPpc"><option value="">Choose a department first</option></select></label>
 <div class="wz-info" id="tsDetails">Select a PPC to view its title, WI and current status.</div>
 <label class="w50">Test Action<select id="tsAction"><option value="NEW">Create NEW PPC Test</option><option value="EXISTING" disabled>Select EXISTING PPC Test (none recorded yet)</option></select></label>

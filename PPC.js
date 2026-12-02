@@ -3,7 +3,7 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · V8.0.1";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
 const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
@@ -673,7 +673,7 @@ function renderRequester() {
     h('div', { class: 'cols' }, [h('div', null, [].concat(group('In progress'), group('Complete'), mine.length ? [] : [h('p', { class: 'empty', text: 'No requests found.' })], [requesterGuide()])), det])]);
   wireOpeners();
 }
-function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); }
+function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); const top=$(D.view==='staff'?'#topbar':'#rtop'); top.append(btn('Supervisor approvals',{primary:true,onclick:openV8Queue})); }
 function showApp() {
   if (!WZ.request) initWizards();
   $('#gate').hidden = true; $('#shellStaff').hidden = D.view !== 'staff'; $('#shellReq').hidden = D.view !== 'requester';
@@ -766,13 +766,16 @@ function initWizards() {
     rqRefresh();
   }); [wi, man].forEach(e => e.addEventListener('input', rqRefresh));
   const rqStage = stageImages('Images (optional)');
-  $('#rqForm').append(rqStage);
+  $('#rqForm').append(h('p',{class:'wz-hint',text:'Draft images can be attached after an official PPC number is issued.'}));
+  const affected=h('fieldset',{id:'v8Areas',class:'v8areas'},[h('legend',{text:'Additional affected work areas'}),...D.departments.filter(d=>d.code!=='GEN').map(d=>h('label',null,[h('input',{type:'checkbox',value:d.code}),d.label])),h('small',{text:'The requesting department and departments in the WI list are included automatically. Lab Wide uses two distinct configured leaders; any additional affected groups also require approval.'})]);
+  $('#rqMethodWrap').before(affected);
+  let revisionDraft=null;
   WZ.request = wizard(rq, {
-    l1: 'Next: Fill Request Form →', submit: 'Submit PPC Proposal',
-    reset() { dept.value = ''; act.value = 'NEW'; meth.value = 'AUTO'; man.value = ''; wi.value = ''; rqPrefill = ''; $('#rqForm').reset(); rqStage.clear(); $('#rqDone').hidden = true; $('#rqDate').value = new Date().toISOString().slice(0, 10); $('#rqInit').value = D.user.name; $('#rqEmail').value = D.user.email; $('.wz-nav [data-next]', rq).disabled = false; fillEx(); rqRefresh(); },
+    l1: 'Next: Fill Request Form →', submit: 'Send for supervisor approval',
+    reset(pre) { revisionDraft=pre&&pre.id?pre:null; $$('#v8Areas input').forEach(x=>x.checked=false); dept.value = ''; act.value = 'NEW'; meth.value = 'AUTO'; man.value = ''; wi.value = ''; rqPrefill = ''; $('#rqForm').reset(); rqStage.clear(); $('#rqDone').hidden = true; $('#rqDate').value = new Date().toISOString().slice(0, 10); $('#rqInit').value = D.user.name; $('#rqEmail').value = D.user.email; $('.wz-nav [data-next]', rq).disabled = false; fillEx(); if(revisionDraft){const f=revisionDraft.form;dept.value=f.department;fillEx();act.value=f.reference?'REF':'NEW';if(f.reference&&!Array.from(ex.options).some(o=>o.value===f.reference))ex.append(h('option',{value:f.reference,text:f.reference}));ex.value=f.reference||'';wi.value=f.wiNumbers;meth.value=f.assignment;man.value=f.manualPpc||'';const fields={rqInit:'requestor',rqEmail:'email',rqChTitle:'title',rqDesc:'description',rqJust:'justification',rqDate:'requestDate',rqDue:'dueDate',rqMgr:'manager',rqPoc:'poc',rqType:'changeType',rqEffort:'effort',rqImpQ:'impactQuality',rqImpC:'impactCost',rqImpS:'impactSchedule',rqImpR:'impactResources',rqImpO:'impactOther'};Object.keys(fields).forEach(k=>$('#'+k).value=f[fields[k]]||'');$$('input[name=prio]',rq).forEach(el=>el.checked=el.value===f.formPriority);$$('#v8Areas input').forEach(el=>el.checked=revisionDraft.areas.includes(el.value));} rqRefresh(); },
     v1() { const e = []; if (!dept.value) e.push('Select a requesting department.'); if (act.value === 'REF' && !ex.value) e.push('Choose the reference PPC.'); if (meth.value === 'MANUAL' && !/^\d{4}-[A-Z]{2,8}-\d{3,6}-\d{1,6}$/.test(man.value.trim().toUpperCase())) e.push('Enter a manual number like 2026-SUR-246-014.'); if (/^The WI says/.test(numText())) e.push('The WI department does not match.'); return e; },
     review() {
-      const f = [['Department', dept.value ? dept.options[dept.selectedIndex].text : 'Not selected'], ['WI number(s)', wi.value || 'None yet'], ['PPC mode', act.value === 'REF' ? 'New PPC, reference ' + ((refNow() || {}).label || 'not chosen') : 'New PPC'], ['PPC number', numText()], ['Initiator', val('#rqInit') || 'Missing'], ['Change title', val('#rqChTitle') || 'Missing'], ['Target date', val('#rqDue') || 'Not provided'], ['Description', val('#rqDesc') || 'Missing'], ['Justification', val('#rqJust') || 'Missing'], ['Email for updates', val('#rqEmail') || 'Missing'], ['Images', rqStage.count() ? pl(rqStage.count(), 'image') + ', uploaded when you submit' : 'None']];
+      const f = [['Additional affected areas', $$('#v8Areas input:checked').map(x=>x.value).join(', ') || 'None selected'],['Approval requirement','Configured leadership coverage for each affected group'],['Department', dept.value ? dept.options[dept.selectedIndex].text : 'Not selected'], ['WI number(s)', wi.value || 'None yet'], ['PPC mode', act.value === 'REF' ? 'New PPC, reference ' + ((refNow() || {}).label || 'not chosen') : 'New PPC'], ['PPC number', numText()], ['Initiator', val('#rqInit') || 'Missing'], ['Change title', val('#rqChTitle') || 'Missing'], ['Target date', val('#rqDue') || 'Not provided'], ['Description', val('#rqDesc') || 'Missing'], ['Justification', val('#rqJust') || 'Missing'], ['Email for updates', val('#rqEmail') || 'Missing'], ['Images', rqStage.count() ? pl(rqStage.count(), 'image') + ', uploaded when you submit' : 'None']];
       $('#rqRev').replaceChildren(...f.flatMap(r => [h('dt', { text: r[0] }), h('dd', { text: r[1] })]));
       const m = []; if (!val('#rqInit').trim()) m.push('Initiator'); if (!val('#rqChTitle').trim()) m.push('Change title'); if (!val('#rqDesc').trim()) m.push('Description'); if (!val('#rqJust').trim()) m.push('Justification'); if (!val('#rqEmail').trim()) m.push('Email');
       const mm = $('#rqMiss'); mm.textContent = m.length ? 'Please complete: ' + m.join(', ') + '.' : 'All core fields are entered. Check the details, then submit.'; mm.className = m.length ? 'wz-miss' : 'wz-ok'; $('#rqDone').hidden = true;
@@ -780,14 +783,8 @@ function initWizards() {
     async send() {
       const out = $('#rqDone'), nx = $('.wz-nav [data-next]', rq); out.hidden = false; out.textContent = 'Saving...'; nx.disabled = true;
       try {
-        const r = await api('submitRequest', { ppcAction: 'NEW', reference: act.value === 'REF' ? ex.value : '', department: dept.value, wiNumbers: wi.value.trim(), assignment: meth.value, manualPpc: man.value.trim(), requestor: val('#rqInit').trim(), email: val('#rqEmail').trim(), title: val('#rqChTitle').trim(), description: val('#rqDesc'), justification: val('#rqJust'), formPriority: ($('input[name=prio]:checked', rq) || {}).value || 'Low', requestDate: val('#rqDate'), dueDate: val('#rqDue'), manager: val('#rqMgr'), poc: val('#rqPoc'), changeType: val('#rqType'), effort: val('#rqEffort'), impactQuality: val('#rqImpQ'), impactCost: val('#rqImpC'), impactSchedule: val('#rqImpS'), impactResources: val('#rqImpR'), impactOther: val('#rqImpO') });
-        const refMsg = r.reference ? ' Reference ' + r.reference + ' recorded.' : (r.referenceWarning ? ' ' + r.referenceWarning : '');
-        out.textContent = 'Saved. PPC number: ' + r.id + '.' + refMsg;
-        if (rqStage.count()) {
-          out.textContent = 'Saved as ' + r.id + '. Uploading ' + pl(rqStage.count(), 'image') + '...';
-          const up = await rqStage.upload(r.id);
-          out.textContent = 'Saved as ' + r.id + '.' + refMsg + ' ' + (up.done ? pl(up.done, 'image') + ' attached.' : '') + (up.failed.length ? ' These did not upload: ' + up.failed.join('; ') + '. Add them again from Edit.' : '');
-        }
+        const r = await api('submitRequest', { areas: $$('#v8Areas input:checked').map(x=>x.value), revisionId:revisionDraft?revisionDraft.id:'', expectedRevision:revisionDraft?revisionDraft.revision:null, ppcAction: 'NEW', reference: act.value === 'REF' ? ex.value : '', department: dept.value, wiNumbers: wi.value.trim(), assignment: meth.value, manualPpc: man.value.trim(), requestor: val('#rqInit').trim(), email: val('#rqEmail').trim(), title: val('#rqChTitle').trim(), description: val('#rqDesc'), justification: val('#rqJust'), formPriority: ($('input[name=prio]:checked', rq) || {}).value || 'Low', requestDate: val('#rqDate'), dueDate: val('#rqDue'), manager: val('#rqMgr'), poc: val('#rqPoc'), changeType: val('#rqType'), effort: val('#rqEffort'), impactQuality: val('#rqImpQ'), impactCost: val('#rqImpC'), impactSchedule: val('#rqImpS'), impactResources: val('#rqImpR'), impactOther: val('#rqImpO') });
+        out.textContent = 'Saved for supervisor approval: ' + r.id + '. The official PPC number will be issued after all approvals.';
         await refresh();
       } catch (e) { out.textContent = e.code === 'WRITES_OFF' ? 'Saving from this page is switched off for now. Nothing was saved.' : e.message; nx.disabled = false; }
     }
@@ -805,7 +802,7 @@ function initWizards() {
   }
   tD.addEventListener('change', tsFill); tP.addEventListener('change', tsDetails); [tS, tE, tPoc].forEach(e => e.addEventListener('input', dates));
   $('#tsStart2').addEventListener('input', e => { tS.value = e.target.value; dates(); }); $('#tsEnd2').addEventListener('input', e => { tE.value = e.target.value; dates(); }); $('#tsPocPrint').addEventListener('input', e => { tPoc.value = e.target.value; });
-  const tsStage = stageImages('Test images (optional)');
+  const tsStage = stageImages('Test images (optional)'); 
   $('#tsForm').append(tsStage);
   WZ.test = wizard(ts, {
     l1: 'Next: Fill Test Form →', submit: 'Submit PPC Test',
@@ -911,5 +908,18 @@ async function boot() {
   $('#retry').addEventListener('click', loadApp);
   await loadApp();
   try { window.top.postMessage({ ppc: 'ready' }, '*'); } catch (e) { /* nothing to tell */ }   // carries no data; the launcher only listens to Google origins
+}
+async function openV8Queue(){
+ const ov=h('div',{class:'wz-overlay editov',role:'dialog','aria-modal':'true','aria-label':'Supervisor approvals'});const panel=h('div',{class:'editbox v8panel'});ov.append(panel);document.body.append(ov);
+ const close=()=>ov.remove();const status=h('p',{class:'editmsg',role:'status',text:'Loading approval queue...'});const body=h('div');panel.append(h('div',{class:'v8head'},[h('div',null,[h('h2',{text:'Leadership approvals · V8.0.1'}),h('p',{class:'mut',text:'Configurable coverage • Draft inactivity: 7 / 14 / 21 days • Email dry-run'})]),btn('Close',{onclick:close})]),status,body);
+ const run=async(action,args)=>{try{status.textContent='Saving...';await api(action,args);await draw();await refresh();}catch(e){status.textContent=e.message;status.classList.add('err');}};
+ async function draw(){const v=await api('v8View');status.classList.remove('err');status.textContent='';body.replaceChildren();
+ if(D.user.role==='ADMIN'){const grid=h('div',{class:'v8matrix'}),modeLabels={BOTH:'Both shifts',SINGLE:'Single supervisor',MANAGER:'Manager only',FLEXIBLE:'Two distinct leaders'},slotKeys={BOTH:['WEEKDAY','WEEKEND'],SINGLE:['SINGLE'],MANAGER:['MANAGER'],FLEXIBLE:['LEADER_1','LEADER_2']};for(const g of (v.groups||[])){const mode=h('select',null,[h('option',{value:'',text:'Select coverage'}),...g.modes.map(m=>h('option',{value:m,text:modeLabels[m]}))]);mode.value=g.mode||'';const fields=h('div'),card=h('div',{class:'v8slot'},[h('b',{text:g.label}),mode,fields]);const drawFields=()=>{fields.replaceChildren();const sels={};for(const k of (slotKeys[mode.value]||[])){const hit=v.matrix.find(r=>r[0]===g.code&&r[1]===k&&(r[3]===true||String(r[3]).toUpperCase()==='TRUE'));const sel=h('select',null,[h('option',{value:'',text:'Select eligible leader'}),...v.supervisors.filter(u=>(g.eligible[k]||[]).includes(u.email)).map(u=>h('option',{value:u.email,text:u.name+' · '+u.role}))]);sel.value=hit?hit[2]:'';sels[k]=sel;fields.append(h('label',null,[k.replace(/_/g,' '),sel]));}if(mode.value)fields.append(btn('Save coverage',{onclick:()=>run('v8MatrixSave',{department:g.code,mode:mode.value,assignments:Object.fromEntries(Object.entries(sels).map(([k,el])=>[k,el.value]))})}));};mode.addEventListener('change',drawFields);drawFields();grid.append(card);}body.append(h('details',{open:true},[h('summary',{text:'Administrator · leadership coverage'}),h('p',{class:'mut',text:'Register enabled leaders in PPC_USERS first. Select complete coverage for each group. Surface and AR share one group. General uses two distinct assigned leaders.'}),grid]));}
+ const list=h('div',{class:'v8drafts'});body.append(h('h3',{text:'Drafts and approval history'}),list);if(!v.drafts.length)list.append(h('p',{class:'mut',text:'No drafts visible to your account.'}));
+ for(const d of v.drafts){const f=d.form, detail=h('details',{class:'v8detail'},[h('summary',{text:'Review complete proposal'}),h('dl',{class:'kv'},Object.entries(f).filter(([k])=>!['ppcAction'].includes(k)).flatMap(([k,val])=>[h('dt',{text:k}),h('dd',{text:val||'—'})]))]);const box=h('section',{class:'v8draft'},[h('div',{class:'v8head'},[h('h3',{text:f.title}),h('span',{class:'chip',text:d.state})]),h('p',{class:'mut',text:d.id+' · Revision '+d.revision+' · '+d.name+' · '+d.areas.join(', ')}),h('p',{class:'mut',text:'Last activity: '+new Date(d.activity).toLocaleString()+(d.number?' · PPC '+d.number:'')}),detail,d.error?h('p',{class:'warnbox',text:d.error}):null]);
+ for(const s of d.slots){const row=h('div',{class:'v8slot'},[h('b',{text:s.department+' · '+s.shift}),h('span',{text:s.email}),h('span',{class:'chip '+(s.decision==='REJECTED'?'r':s.decision==='PENDING'?'a':''),text:s.decision}),s.comment?h('p',{text:s.comment}):null]);if(D.writes&&d.state==='PENDING'&&s.decision==='PENDING'&&s.email===D.user.email){const c=h('textarea',{placeholder:'Comment (required for rejection)',maxlength:'1000'});row.append(c,h('div',{class:'actions'},[btn('Approve',{primary:true,onclick:()=>{if(confirm('Approve this exact revision?'))run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'APPROVED',comment:c.value});}}),btn('Return for correction',{onclick:()=>run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'REJECTED',comment:c.value})})]));}box.append(row);}
+ if(D.writes&&d.owner===D.user.email&&d.state==='CORRECTION')box.append(btn('Revise and resubmit',{primary:true,onclick:()=>{close();WZ.request.open(null,d);}}));if(D.writes&&D.user.role==='ADMIN'&&d.state==='PENDING')box.append(btn('Return for reassignment / correction',{quiet:true,onclick:()=>{const c=prompt('Reason for returning this draft');if(c&&c.trim())run('v8Return',{id:d.id,comment:c});}}));list.append(box);}
+ }
+ try{await draw();}catch(e){status.textContent=e.message;status.classList.add('err');}
 }
 boot();
