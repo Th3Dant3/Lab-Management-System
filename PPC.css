@@ -377,3 +377,5 @@ a.btn:hover{text-decoration:none;color:var(--text)}
 
 /* V8.0.2: inline approval state, using the existing board palette. */
 .v802review{font-size:12px;font-weight:600;padding:6px 8px;border-left:3px solid #a57816;margin:8px 0!important;background:#a5781618;color:var(--text)}.v802review.ready{border-color:#477b37;background:#477b3718}.tok .btn{margin:5px 4px 0 0;white-space:normal}
+/* V8.0.4 central user panel */
+.v8panel .v8slot input[type=checkbox]{width:auto;min-width:0;justify-self:start;accent-color:var(--done)}
