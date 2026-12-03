@@ -3,7 +3,7 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control · V8.0.4";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · V8.0.5";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
 const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
@@ -58,7 +58,7 @@ function gateError(e) {
 }
 async function loadApp() {
   setGate('Loading your PPC requests...');
-  try { D = await api('bootstrap'); if(D.version!=='8.0.4')throw new ApiError('VERSION','PPC frontend and backend versions differ. Ask the administrator to complete the V8.0.4 deployment.'); } catch (e) { gateError(e); return; }
+  try { D = await api('bootstrap'); if(D.version!=='8.0.5')throw new ApiError('VERSION','PPC frontend and backend versions differ. Ask the administrator to complete the V8.0.5 deployment.'); } catch (e) { gateError(e); return; }
   showApp();
 }
 async function refresh() { D = await api('bootstrap'); reqSel = null; renderCurrent(); }
@@ -675,7 +675,7 @@ function renderRequester() {
     h('div', { class: 'cols' }, [h('div', null, [].concat(group('In progress'), group('Complete'), mine.length ? [] : [h('p', { class: 'empty', text: 'No requests found.' })], [requesterGuide()])), det])]);
   wireOpeners();
 }
-function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); const top=$(D.view==='staff'?'#topbar':'#rtop'); top.append(btn('Supervisor approvals',{primary:true,onclick:openV8Queue})); }
+function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); const top=$(D.view==='staff'?'#topbar':'#rtop'); top.append(btn('Supervisor approvals',{primary:true,onclick:()=>openV8Queue()})); }
 function showApp() {
   if (!WZ.request) initWizards();
   $('#gate').hidden = true; $('#shellStaff').hidden = D.view !== 'staff'; $('#shellReq').hidden = D.view !== 'requester';
@@ -901,7 +901,7 @@ async function boot() {
   if (framedByStranger()) { document.body.textContent = 'This page can only be shown inside the Zenni LMS.'; return; }
   const bootNote = document.getElementById('boot'); if (bootNote) bootNote.remove();
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=802', { credentials: 'omit' });
+    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=805', { credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
     if (!tpl) throw new Error('layout template missing');
@@ -914,16 +914,41 @@ async function boot() {
 }
 async function openV8Queue(number){
  const ov=h('div',{class:'wz-overlay editov',role:'dialog','aria-modal':'true','aria-label':'Supervisor approvals'});const panel=h('div',{class:'editbox v8panel'});ov.append(panel);document.body.append(ov);
- const close=()=>ov.remove();const status=h('p',{class:'editmsg',role:'status',text:'Loading approval queue...'});const body=h('div');panel.append(h('div',{class:'v8head'},[h('div',null,[h('h2',{text:'Leadership approvals · V8.0.4'}),h('p',{class:'mut',text:'Automatic counterpart • Draft inactivity: 7 / 14 / 21 days • Email dry-run'})]),btn('Close',{onclick:close})]),status,body);
+ const close=()=>ov.remove();const status=h('p',{class:'editmsg',role:'status',text:'Loading approval queue...'});const body=h('div');panel.append(h('div',{class:'v8head'},[h('div',null,[h('h2',{text:'Leadership approvals · V8.0.5'}),h('p',{class:'mut',text:'Automatic counterpart • Draft inactivity: 7 / 14 / 21 days • Email dry-run'})]),btn('Close',{onclick:close})]),status,body);
  const run=async(action,args)=>{try{status.textContent='Saving...';await api(action,args);await draw();await refresh();}catch(e){status.textContent=e.message;status.classList.add('err');}};
  async function draw(){const v=await api('v8View');status.classList.remove('err');status.textContent='';body.replaceChildren();
  if(D.user.role==='ADMIN'&&!number)body.append(v803UsersPanel(v,run));
  const list=h('div',{class:'v8drafts'});body.append(h('h3',{text:'PPC reviews and approval history'}),list);if(!v.drafts.some(d=>!number||d.number===number))list.append(h('p',{class:'mut',text:'No matching reviews visible to your account.'}));
- for(const d of v.drafts.filter(d=>!number||d.number===number)){const f=d.form, detail=h('details',{class:'v8detail'},[h('summary',{text:'Review complete proposal'}),h('dl',{class:'kv'},Object.entries(f).filter(([k])=>!['ppcAction'].includes(k)).flatMap(([k,val])=>[h('dt',{text:k}),h('dd',{text:val||'—'})]))]);const box=h('section',{class:'v8draft'},[h('div',{class:'v8head'},[h('h3',{text:f.title}),h('span',{class:'chip',text:d.state==='SUBMITTED'?'APPROVED — READY TO START':d.state})]),h('p',{class:'mut',text:d.id+' · Revision '+d.revision+' · '+d.name+' · '+d.areas.join(', ')}),h('p',{class:'mut',text:'Last activity: '+new Date(d.activity).toLocaleString()+(d.number?' · PPC '+d.number:'')}),detail,d.error?h('p',{class:'warnbox',text:d.error}):null]);
- for(const s of d.slots){const row=h('div',{class:'v8slot'},[h('b',{text:s.department+' · '+s.shift}),h('span',{text:s.email||'No eligible reviewer — contact administrator'}),h('span',{class:'chip '+(s.decision==='REJECTED'?'r':s.decision==='PENDING'?'a':''),text:s.decision==='APPROVED'&&s.email===d.owner?'SUBMITTED / APPROVED':s.decision}),s.comment?h('p',{text:s.comment}):null]);if(D.writes&&d.state==='PENDING'&&s.decision==='PENDING'&&s.email===D.user.email){const c=h('textarea',{placeholder:'Comment (required for rejection)',maxlength:'1000'});row.append(c,h('div',{class:'actions'},[btn('Approve',{primary:true,onclick:()=>{if(confirm('Approve this exact revision?'))run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'APPROVED',comment:c.value});}}),btn('Return for correction',{onclick:()=>run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'REJECTED',comment:c.value})})]));}box.append(row);}
- if(D.writes&&d.owner===D.user.email&&d.state==='CORRECTION')box.append(btn('Revise and resubmit',{primary:true,onclick:()=>{close();WZ.request.open(null,d);}}));if(D.writes&&D.user.role==='ADMIN'&&['PENDING','SUBMITTED'].includes(d.state))box.append(btn('Return for reassignment / correction',{quiet:true,onclick:()=>{const c=prompt('Reason for returning this draft');if(c&&c.trim())run('v8Return',{id:d.id,comment:c});}}));list.append(box);}
+ for(const d of v.drafts.filter(d=>!number||d.number===number)){const f=d.form, detail=btn('Open complete PPC document',{primary:true,onclick:()=>openV805Document(d,async()=>{await draw();await refresh();})});const box=h('section',{class:'v8draft'},[h('div',{class:'v8head'},[h('h3',{text:f.title}),h('span',{class:'chip',text:d.state==='SUBMITTED'?'APPROVED — READY TO START':d.state})]),h('p',{class:'mut',text:d.id+' · Revision '+d.revision+' · '+d.name+' · '+d.areas.join(', ')}),h('p',{class:'mut',text:'Last activity: '+new Date(d.activity).toLocaleString()+(d.number?' · PPC '+d.number:'')}),detail,d.error?h('p',{class:'warnbox',text:d.error}):null]);
+ for(const s of d.slots){const row=h('div',{class:'v8slot'},[h('b',{text:s.department+' · '+s.shift}),h('span',{text:s.email||'No eligible reviewer — contact administrator'}),h('span',{class:'chip '+(s.decision==='REJECTED'?'r':s.decision==='PENDING'?'a':''),text:s.decision==='APPROVED'&&d.state==='CORRECTION'?'PREVIOUS APPROVAL — RESET ON RESUBMISSION':s.decision==='APPROVED'&&s.email===d.owner?'SUBMITTED / APPROVED':s.decision}),s.comment?h('p',{text:s.comment}):null]);if(D.writes&&d.state==='PENDING'&&s.decision==='PENDING'&&s.email===D.user.email){const c=h('textarea',{placeholder:'Comment (required for rejection)',maxlength:'1000'});row.append(c,h('div',{class:'actions'},[btn('Approve',{primary:true,onclick:()=>{if(confirm('Approve this exact revision?'))run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'APPROVED',comment:c.value});}}),btn('Return for correction',{onclick:()=>run('v8Decide',{id:d.id,revision:d.revision,department:s.department,shift:s.shift,decision:'REJECTED',comment:c.value})})]));}box.append(row);}
+ if(D.writes&&d.canEdit)box.append(btn(d.owner===D.user.email?'Edit / revise and resubmit':'Edit document / return to requester',{onclick:()=>openV805Document(d,async()=>{await draw();await refresh();},true)}));else if(D.writes&&!d.number&&d.owner===D.user.email&&d.state==='CORRECTION')box.append(btn('Revise and resubmit',{primary:true,onclick:()=>{close();WZ.request.open(null,d);}}));if(D.writes&&D.user.role==='ADMIN'&&['PENDING','SUBMITTED'].includes(d.state))box.append(btn('Return for reassignment / correction',{quiet:true,onclick:()=>{const c=prompt('Reason for returning this draft');if(c&&c.trim())run('v8Return',{id:d.id,comment:c});}}));list.append(box);}
  }
  try{await draw();}catch(e){status.textContent=e.message;status.classList.add('err');}
+}
+function openV805Document(d,onSaved,startEdit){
+ const source=$('#rqForm');if(!source)return;
+ const form=source.cloneNode(true);form.querySelectorAll('.wz-hint,.attach.stage').forEach(n=>n.remove());
+ const mapping={rqInit:'requestor',rqMgr:'manager',rqDate:'requestDate',rqDue:'dueDate',rqWiPrint:'wiNumbers',rqPpcPrint:'number',rqChTitle:'title',rqDesc:'description',rqJust:'justification',rqImpQ:'impactQuality',rqImpC:'impactCost',rqImpS:'impactSchedule',rqImpR:'impactResources',rqImpO:'impactOther',rqEmail:'email',rqPoc:'poc',rqType:'changeType',rqEffort:'effort'};
+ const fixed=new Set(['requestor','email','requestDate','wiNumbers','number']);const fields={};
+ for(const [id,key] of Object.entries(mapping)){const el=form.querySelector('#'+id);if(!el)continue;el.value=key==='number'?d.number||'Not issued':d.form[key]||'';fields[key]=el;}
+ const radios=Array.from(form.querySelectorAll('input[name=prio]'));radios.forEach(e=>{e.checked=e.value===d.form.formPriority;e.name='v805DocumentPriority';});
+ form.removeAttribute('id');form.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));form.addEventListener('submit',e=>e.preventDefault());
+ const editable=!!(D.writes&&d.canEdit),owner=d.owner===D.user.email;
+ const ov=h('div',{class:'wz-overlay v805doc',role:'dialog','aria-modal':'true','aria-label':'SOP-06-01 complete PPC document'});
+ const panel=h('div',{class:'wz v805paper'}), msg=h('p',{class:'v805msg',role:'status'});let editing=false,busy=false,saved=false;
+ const close=()=>{if(busy)return;if(editing&&!saved&&!confirm('Close without saving your document changes?'))return;document.removeEventListener('keydown',key,true);ov.remove();};
+ const key=e=>{if(e.key==='Escape'&&Array.from(document.querySelectorAll('.v805doc')).pop()===ov){e.stopImmediatePropagation();close();}};
+ const edit=btn('Edit document',{primary:true,disabled:!editable,onclick:()=>setEdit(true)});
+ const save=btn(owner?'Save & resubmit for approval':'Save correction & return to requester',{primary:true,onclick:async()=>{
+  if(busy||!editing||!editable)return;const changes={};for(const [k,el] of Object.entries(fields)){if(!fixed.has(k))changes[k]=el.value;}
+  changes.formPriority=(radios.find(e=>e.checked)||{}).value||'Low';
+  if(!changes.title.trim()||!changes.description.trim()||!changes.justification.trim()){msg.textContent='Title, description and justification are required.';return;}
+  if(!confirm(owner?'Save this revision and request fresh approval?':'Save this correction and return it to the original requester? Existing approvals will be reset.'))return;
+  busy=true;save.disabled=true;msg.textContent='Saving document revision...';
+  try{const r=await api('v805EditProposal',{revisionId:d.id,expectedRevision:d.revision,changes});saved=true;setEdit(false);edit.disabled=true;msg.textContent=owner?'Revision saved and resubmitted for counterpart approval.':'Correction saved. Original requester must review and resubmit.';try{await onSaved();}catch(e){msg.textContent+=' Refresh the dashboard to see the latest state.';}}catch(e){msg.textContent=e.message;save.disabled=false;}finally{busy=false;}
+ }});
+ function setEdit(v){editing=!!v;for(const [k,el] of Object.entries(fields)){const lock=!editing||fixed.has(k);if(el.tagName==='SELECT')el.disabled=lock;else el.readOnly=lock;}radios.forEach(e=>e.disabled=!editing);save.hidden=!editing;edit.hidden=editing||!editable;msg.textContent=editing?(owner?'Saving creates a new revision and restarts counterpart approval.':'Your changes will be saved as a new revision for the requester to review and resubmit. No approval is granted by editing.'):'Original submitted SOP-06-01 · read only';}
+ panel.append(h('div',{class:'wz-bar'},[h('h2',{text:'PPC document · SOP-06-01'}),h('button',{class:'wz-white',type:'button',onclick:close},'Close')]),h('div',{class:'v805meta'},[h('b',{text:(d.number||'Unnumbered proposal')+' · Revision '+d.revision}),h('p',{text:'Requester: '+d.name+' · Affected areas: '+d.areas.join(', ')}),d.error?h('p',{class:'v805reason',text:d.error}):null]),h('div',{class:'v805sheet'},form),h('div',{class:'v805actions'},[msg,edit,save,btn('Close',{onclick:close})]));ov.append(panel);document.body.append(ov);document.addEventListener('keydown',key,true);setEdit(!!startEdit&&editable);
 }
 function v803UsersPanel(v,run){const users=v.users||[],roles=['PRODUCTION_SUPERVISOR','DI_SUPERVISOR','MAINTENANCE_SUPERVISOR','PRODUCTION_MANAGER','DI_MANAGER','SAFETY_MAINTENANCE_MANAGER','ENGINEER_MANAGER','MANAGER','SUPERVISOR','SPECIALIST','DIRECTOR','REQUESTOR'];const pick=h('select',null,[h('option',{value:'',text:'Add employee'}),...users.map(u=>h('option',{value:u.email,text:u.name+' — '+u.role}))]);const email=h('input',{type:'email'}),name=h('input'),role=h('select',null,roles.concat('ADMIN').map(r=>h('option',{value:r,text:r}))),department=h('input',{placeholder:'SUR, AR'}),shift=h('select',null,['','WEEKDAY','WEEKEND','BOTH'].map(r=>h('option',{value:r,text:r||'Not assigned'}))),username=h('input'),enabled=h('input',{type:'checkbox'}),approve=h('input',{type:'checkbox'});const save=btn('Save employee',{primary:true,onclick:()=>run('v803UserSave',{email:email.value,name:name.value,role:role.value,department:department.value,shift:shift.value,username:username.value,enabled:enabled.checked,approve:approve.checked})});function fill(){const u=users.find(x=>x.email===pick.value);email.value=u?u.email:'';email.readOnly=!!u;name.value=u?u.name:'';role.value=u?u.role:'REQUESTOR';department.value=u?u.department:'';shift.value=u?u.shift:'';username.value=u?u.username:'';enabled.checked=u?u.enabled:false;approve.checked=u?u.approve:false;save.disabled=!!(u&&u.role==='ADMIN');}pick.addEventListener('change',fill);fill();const field=(t,e)=>h('label',null,[t,e]);return h('details',{open:true},[h('summary',{text:'Administrator · PPC User Management'}),h('p',{class:'mut',text:'Single employee record in PPC_USERS. LMS username is a reference only; the original LMS login is unchanged. Admin accounts are edited in the sheet only.'}),h('div',{class:'v8slot'},[field('Employee',pick),field('Zenni email',email),field('Display name',name),field('Role',role),field('Departments (comma-separated codes)',department),field('Shift',shift),field('LMS Username',username),field('Dashboard enabled',enabled),field('Can approve',approve),save])]);}
 boot();
