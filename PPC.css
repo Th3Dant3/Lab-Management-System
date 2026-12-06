@@ -497,3 +497,15 @@ a.btn:hover{text-decoration:none;color:var(--text)}
 
 /* UI R4: signed-in account summary in the role-aware guide. */
 .guide810account{background:#f8f5ea;border:1px solid #bdb394;border-left:4px solid #584a2d;padding:14px 16px;margin:16px 0;color:#443d2c;overflow-wrap:anywhere}.guide810account p{margin:4px 0}.guide810account b{font-size:16px}
+
+/* R6 saved SOP reader: persistent navigation, one scrolling document body. */
+.v810saved.v810panel{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);height:calc(100dvh - 24px);padding:0;overflow:hidden;min-height:0;border-radius:7px}
+.v810saved.v810panel>.v810savedhead{position:static;flex:none;background:#1e2b4d;color:white;padding:12px 16px;border:0;gap:8px}
+.v810savedhead h2{font:600 15px/1.35 Arial,sans-serif;color:white;margin:0}
+.v810headtools{display:flex;gap:6px;flex:none}.v810headtools .btn{background:white;color:#1e2b4d;border:1px solid #d6deed;border-radius:5px;font:600 12px Arial;padding:8px;white-space:nowrap}
+.v810savednav{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px 12px;background:white;border:0;border-bottom:1px solid #cdd5e2}
+.v810savednav .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;background:#edf0f5;color:#25416f;border:1px solid #cdd5e2;border-radius:7px;padding:10px 6px;font:600 12px/1.3 Arial;text-align:center}
+.v810savednav .btn.primary{background:#e5edff;border:1px solid #345cdb;box-shadow:inset 0 -3px #345cdb;color:#25416f}
+.v810saved>.editmsg{flex:none;margin:0;padding:0 12px;min-height:0}.v810saved>.editmsg:not(:empty){padding:6px 12px}.v810saved>.v810body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px;overscroll-behavior:contain;display:block;scroll-behavior:auto}
+.v810saved>.v810body .v810paper{scroll-margin-top:8px}.v810saved>.v810body .v810operations{scroll-margin-top:8px}
+@media(max-width:720px){.v810saved.v810panel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}.v810saved.v810panel>.v810savedhead{padding:8px;flex-wrap:wrap}.v810savedhead h2{font-size:13px}.v810savednav{padding:6px;gap:4px}.v810savednav .btn{font-size:10px;padding:8px 3px}.v810saved>.v810body{padding:7px}}
