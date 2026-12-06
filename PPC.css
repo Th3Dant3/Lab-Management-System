@@ -488,3 +488,6 @@ a.btn:hover{text-decoration:none;color:var(--text)}
   html:has(body.printing-v810),body.printing-v810,body.printing-v810 #printArea{background:#fff!important;color:#111!important;margin:0!important}
   body.printing-v810 #printArea .v810paper{width:calc(100% - 6px)!important;box-sizing:border-box;margin:0 auto!important;padding:1px 2px!important}
 }
+
+/* UI R2: screen-only evidence actions inside SOP page 2. */
+.v810evidencebox{border:1px solid #9aaeb9;padding:9px;margin:8px 0;background:#f4f8fa;display:grid;gap:8px;color:#172c38;overflow-wrap:anywhere}.v810evidencebox input[type=file]{width:100%;max-width:100%;font-size:11px}.v810evidencebox small{display:block;font-size:10px}.v810evrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px;border-bottom:1px solid #cad5db}.v810evrow>span{flex:1;min-width:120px}.v810paste{border:1px dashed #637f91;padding:12px;background:white;cursor:text;font-size:11px}.v810paste:focus{outline:2px solid #38688b}.v810evidencebox button{width:auto!important;min-height:0;white-space:normal}.v810evidencebox .attachmsg{margin:0;color:#274d63}.v810evidencebox .v810field{display:block}.v810evidencebox .v810field input{width:100%}@media print{.v810evidencebox{display:none!important}}
