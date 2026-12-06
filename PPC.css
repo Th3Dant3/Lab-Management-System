@@ -400,3 +400,91 @@ a.btn:hover{text-decoration:none;color:var(--text)}
 .v8panel .v809choice:has(input:checked){background:#e9efdf;border-color:#64794d}
 /* V8.1.0 independent test workspace */
 .v810stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}.v810stat{display:flex;flex-direction:column;align-items:flex-start;padding:14px;border:1px solid var(--line);border-top:4px solid #9b8550;background:var(--panel);color:var(--text);cursor:pointer;text-align:left}.v810stat b{font-size:28px}.v810stat:nth-child(4){border-top-color:#51864a}.v810stat:nth-child(5){border-top-color:#b44f43}.v810filters{display:flex;gap:12px;align-items:end;margin:16px 0}.v810filters>input{flex:1;min-width:0;padding:10px}.v810cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.v810card{background:var(--panel);border:1px solid var(--line);padding:14px;overflow-wrap:anywhere}.v810card h3{margin:8px 0}.v810card small{display:block;margin:8px 0}.v810panel{width:min(960px,96vw)!important;max-width:960px!important;max-height:92vh;overflow:auto}.v810body{display:grid;gap:12px;min-width:0}.v810field{display:grid!important;gap:5px;min-width:0}.v810field input,.v810field select,.v810field textarea{width:100%;box-sizing:border-box;min-width:0;padding:8px}.v810field textarea{resize:vertical}.v810section{border:1px solid #a39a80;padding:14px;background:#fffdf5;color:#332f25}.v810section h3{margin:0 0 10px;background:#dce9ec;padding:9px;color:#173d52}.v810dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr);margin:0}.v810dl dt,.v810dl dd{margin:0;border-bottom:1px solid #d6d0bf;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}.v810dl dt{font-weight:600}.v810check{display:flex!important;align-items:flex-start;gap:8px;white-space:normal}.v810check input[type=checkbox]{width:18px!important;min-width:18px!important;flex:none}.v810check span{min-width:0;overflow-wrap:anywhere}.v810signature{display:grid;gap:4px;padding:9px;border-bottom:1px solid #d6d0bf;overflow-wrap:anywhere}.v810hash{overflow-wrap:anywhere;font:11px monospace}.v810image{max-width:100%;height:auto}.v810section details{margin:10px 0}.v810card .btn{max-width:100%}@media(max-width:720px){.v810stats{grid-template-columns:repeat(2,minmax(0,1fr))}.v810filters{flex-direction:column;align-items:stretch}.v810dl{grid-template-columns:1fr}.v810dl dt{border-bottom:0;padding-bottom:0}.v810panel{width:98vw!important;padding:10px}.v810cards{grid-template-columns:minmax(0,1fr)}}
+
+/* V8.1.0 UI R1 — controlled SOP-06-02 layout; assignment UI is outside the paper. */
+.v810panel,.v810body,.v810operations,.v810section{min-width:0}
+.v810body{grid-template-columns:minmax(0,1fr);gap:14px}
+.v810panel{max-width:1000px!important;width:min(1000px,96vw)!important;background:#f1f4f8;color:#202b33}
+.v810panel>.v8head{position:sticky;top:-22px;z-index:3;background:#f1f4f8;padding:10px 0;border-bottom:1px solid #c9d1da}
+.v810meta{margin:0;font-size:12px;overflow-wrap:anywhere}
+.v810paper{box-sizing:border-box;background:white;color:#111;width:min(100%,816px);margin:0 auto;padding:24px 28px 16px;border:1px solid #d0d7de;box-shadow:0 2px 7px #0000000d;font:12px/1.4 Arial,Helvetica,sans-serif}
+.v810paper .dochead{height:auto;min-height:65px;margin-bottom:28px;align-items:stretch}
+.v810paper .dl{width:30%;padding:5px;align-items:center;justify-content:center}
+.v810paper .dm{width:70%;font-size:11px;min-width:0}
+.v810paper .dm>div{flex:auto;min-width:0;padding:6px}
+.v810paper .dm>div:last-child{padding:0}
+.v810paper .dm>div:last-child span{padding:5px;min-width:0}
+.v810logo{width:100%;height:auto;display:block;object-fit:contain;max-height:56px}
+.v810papertable{width:100%;table-layout:fixed;border-collapse:collapse;margin:0;background:#fff;color:#111;font:inherit}
+.v810papertable td,.v810papertable th{border:1px solid #333d45;padding:6px 8px;color:#111;background:#fff;text-align:left;vertical-align:top;font:inherit;overflow-wrap:anywhere;white-space:normal}
+.v810papertable th.v810paperbar{font-weight:bold;text-align:center;background:#d8eaf0;padding:5px 6px;vertical-align:middle}
+.v810papertable th.grey{background:#eff1f3}
+.v810papertable td.v810paperlabel{vertical-align:top;text-align:right;padding:8px;font-weight:400}
+.v810papertable td.v810medium{height:54px}.v810papertable td.v810tall{height:100px}
+.v810papertable td.v810resultcell{height:220px}
+.v810paper .v810value{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.4em}
+.v810paper .v810ppcno{display:grid;gap:2px;min-width:0}.v810paper .v810ppcno small{font-size:9px;color:#333}
+.v810paper .v810ppcno .v810value{margin-top:5px}
+.v810paper .v810datepair{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.v810paper .v810datepair input{flex:1 1 110px;min-width:0}
+.v810panel .v810paper input:not([type=checkbox]):not([type=radio]),.v810panel .v810paper select,.v810panel .v810paper textarea{box-sizing:border-box;display:block;color:#111;background:#fff;border:1px solid #bfcbd4;border-radius:0;font:12px/1.4 Arial;padding:5px;width:100%;min-width:0;max-width:100%}
+.v810panel .v810paper input:focus,.v810panel .v810paper select:focus,.v810panel .v810paper textarea:focus{outline:2px solid #2879b6;background:#f5fbff;outline-offset:-1px}
+.v810panel .v810paper textarea{min-height:42px;resize:vertical}
+.v810panel .v810paper .v810tall textarea{min-height:86px}.v810panel .v810paper .v810resultcell textarea{min-height:150px}
+.v810panel .v810paper .v810datepair input{width:auto;min-width:0}
+.v810paper .v810signaturecell{padding:12px 10px 8px}
+.v810sigblock{display:grid;gap:8px}.v810sigrow{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1.05fr);gap:10px;align-items:start;min-width:0}.v810sigrow>div,.v810sigrow>b{min-width:0;overflow-wrap:anywhere}
+.v810sighead{font-size:11px}.v810sigline{border-bottom:1px solid #444;min-height:24px;padding:2px 1px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#111}
+.v810sigrow>div:first-child>.v810sigline{font-weight:600}
+.v810paper .v810sigstatus,.v810paper .v810sigcaption{display:block;font-size:10px;color:#43515b;line-height:1.3;overflow-wrap:anywhere}
+.v810paper .v810sigcaption{margin-top:2px;text-align:center}
+.v810paperchecks{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:center}.v810boxmark{font:14px Arial,sans-serif;line-height:1}
+.v810paper .v810formhint{margin:0 0 8px;font-size:11px;color:#222}.v810actual{min-height:120px!important}
+.v810evidence{overflow-wrap:anywhere;white-space:pre-wrap;font-size:11px;margin:5px 0}
+.v810comments>.v810value,.v810comments .v810value{min-height:50px}.v810decisioncomment{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font-size:11px;color:#333}
+.v810paper .pfoot{margin:20px 0 0;font-size:10px}
+.v810operations{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}.v810operations>h2{font-size:16px}
+.v810section{overflow-wrap:anywhere}.v810section>h3{font-size:14px}.v810operations details{min-width:0}
+/* Fix generic .editbox input { width:100% } on manager rows in BOTH signature phases. */
+.v810panel .v809choices{display:flex;flex-direction:column;min-width:0;width:100%;max-height:310px;overflow-x:hidden;overflow-y:auto;gap:6px;align-items:stretch;margin:8px 0}
+.v810panel .v809choices .v809choice{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;margin:0;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:10px;color:#30291c;background:#fff;border:1px solid #c4bba6;white-space:normal;overflow-wrap:anywhere}
+.v810panel .v809choice input[type=checkbox],.v810panel .v810check input[type=checkbox]{box-sizing:border-box;width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;padding:0!important;margin:3px 0 0!important;flex:none;appearance:auto;accent-color:#584a2d;justify-self:start}
+.v810panel .v809choice span,.v810panel .v809choice b,.v810panel .v809choice small{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;color:#30291c}
+.v810panel .v809choice b{font-size:14px}.v810panel .v809choice small{font-size:12px;color:#625b4d}
+.v810panel .v809choice:has(input:checked){background:#e9efdf;border-color:#64794d}
+.v810panel .v810check{margin:10px 0;align-items:flex-start}
+@media(max-width:720px){.v810panel{width:98vw!important;padding:10px}.v810panel>.v8head{top:-10px}.v810paper{padding:12px 8px;font-size:11px}.v810paper .dochead{min-height:50px;margin-bottom:16px}.v810paper .dm{font-size:9px}.v810paper .dm>div,.v810paper .dm>div:last-child span{padding:3px}.v810papertable td,.v810papertable th{padding:4px}.v810papertable td.v810paperlabel{padding:5px 3px}.v810sigrow{gap:5px}.v810sighead,.v810sigline{font-size:10px}.v810paper .v810sigstatus{font-size:9px}.v810paper .v810datepair{gap:3px}.v810panel .v810paper .v810datepair input{width:100%;flex-basis:100%}.v810paper .v810signaturecell{padding:6px}.v810panel .v810paper input:not([type=checkbox]),.v810panel .v810paper select,.v810panel .v810paper textarea{font-size:12px}}
+@media print{
+  body.printing-v810 #printArea{display:block!important;color:#111;background:#fff}
+  body.printing-v810 #printArea .v810paper{width:100%;padding:0;border:0;box-shadow:none;margin:0;font-size:11px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.printing-v810 #printArea .v810paper+.v810paper{break-before:page;page-break-before:always}
+  body.printing-v810 #printArea .v810papertable{font:inherit}
+  body.printing-v810 #printArea .v810papertable th.v810paperbar{background:#d8eaf0!important}
+  body.printing-v810 #printArea .v810papertable th.grey{background:#eff1f3!important}
+  body.printing-v810 #printArea .v810papertable td{padding:5px 6px;font:inherit;vertical-align:top}
+  body.printing-v810 #printArea .v810papertable td.v810paperlabel{text-align:right}
+  body.printing-v810 #printArea .v810papertable tr{break-inside:avoid;page-break-inside:avoid}
+  body.printing-v810 #printArea .v810paper .dochead{margin-bottom:22px}
+  body.printing-v810 #printArea .v810sigrow{break-inside:avoid}
+}
+/* Match the official checkbox-looking exclusive choices while keeping native radio semantics. */
+.v810paperchoices{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-width:0}
+.v810panel .v810paper .v810paperchoices label{display:flex;align-items:center;gap:5px;margin:0;font:inherit;color:#111;white-space:normal;cursor:pointer}
+.v810panel .v810paper .v810paperchoices input[type=radio]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;width:13px!important;height:13px!important;min-width:13px!important;max-width:13px!important;border:1px solid #424242;border-radius:0;padding:0!important;margin:0!important;background:white;color:#111;cursor:pointer;flex:none}
+.v810panel .v810paper .v810paperchoices input[type=radio]:checked:after{content:'✓';font-weight:bold;font-size:12px;line-height:1}
+.v810panel .v810paper .v810paperchoices input[type=radio]:focus-visible{outline:2px solid #2879b6;outline-offset:2px}
+.v810sigheadwide{grid-column:span 2;text-align:center}.v810sigfoot{font-size:10px;text-align:center}
+.v810sigrow>*:last-child{border-left:1px solid #b5b8bb;padding-left:8px;min-height:1em}
+.v810docnav{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px;background:#eef2f5;border:1px solid #c6cfd7}
+.v810docnav .btn{font-size:12px;padding:5px 8px}.v810paper,.v810operations .v810section{scroll-margin-top:72px}
+/* Official forms are white, not the dashboard's alternating beige table rows. */
+.v810paper .v810papertable tbody tr td,.v810paper .v810papertable tbody tr:nth-child(even) td{background:#fff;color:#111}
+.v810paper .v810recordref{font:9px/1.4 Arial,sans-serif;text-align:center;color:#555;margin:5px 0 0;overflow-wrap:anywhere}
+.v810paper .v810formhint{font-style:italic}
+@media print{body.printing-v810 #printArea .v810paper{font-size:11px;width:100%;max-width:none}body.printing-v810 #printArea .v810paper .v810recordref{font-size:8px}body.printing-v810 #printArea .v810papertable th.v810paperbar{font-weight:700;text-align:center}}
+.v810paper .dm>div:first-child{font-weight:600}.v810paper .dm>div:last-child span:first-child{flex:2}
+.v810sigrow>.v810sigline:last-child{min-height:24px}
+@media print{
+  html:has(body.printing-v810),body.printing-v810,body.printing-v810 #printArea{background:#fff!important;color:#111!important;margin:0!important}
+  body.printing-v810 #printArea .v810paper{width:calc(100% - 6px)!important;box-sizing:border-box;margin:0 auto!important;padding:1px 2px!important}
+}
