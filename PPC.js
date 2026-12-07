@@ -3,7 +3,7 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control · V8.1.0 · UI R10";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · V8.1.0 · UI R11";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
 const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
@@ -351,7 +351,18 @@ function openImages(ppc, test, title) {
 const NOT_BUILT = 'Not switched on yet. This button needs a backend step that is built after sign-in is confirmed.';
 
 /* ---------- staff views ---------- */
-const VIEWS = [['overview', 'PPC Dashboard'], ['tests', 'PPC Dashboard TEST'], ['guide', 'Quick Start Guide'], ['published', 'Published documents'], ['missing', 'Missing PPC, need update'], ['routing', 'Completed PPC\'s Ready for Signatures'], ['updates', 'Update requests'], ['years', 'Year records']];
+/* R11: preferences are presentation-only, scoped to authenticated account. */
+const PPC_APPEARANCES = [['original','Original PPC'],['98','Windows 98 Classic'],['xp','Windows XP Luna'],['future','Future Command Center']];
+const PPC_SCHEMES = [['original','Original Beige','#584a2d','#e5ddc7'],['blue','Royal Blue','#2456ad','#dce8fa'],['green','Olive Green','#526b36','#dce5cd'],['silver','Silver','#666d83','#dfe2e9'],['teal','Zenni Teal','#17696d','#d4e8e7'],['purple','Royal Purple','#67449a','#e6dcf4'],['dark','Midnight','#34445e','#1d293b'],['red','Crimson','#943c3c','#edd9d5'],['cyan','Cyber Cyan','#087f98','#142b39']];
+let ppcAppearance = {style:'original',scheme:'original'};
+function ppcAppearanceKey(){const email=String(D?.user?.email||'').trim().toLowerCase();return email?'ppc.appearance.v1:'+email:null;}
+function ppcValidAppearance(v){return {style:PPC_APPEARANCES.some(x=>x[0]===v?.style)?v.style:'original',scheme:PPC_SCHEMES.some(x=>x[0]===v?.scheme)?v.scheme:'original'};}
+function ppcApplyAppearance(v,save=false){ppcAppearance=ppcValidAppearance(v);for(const id of ['shellStaff','shellReq']){const el=document.getElementById(id);if(!el)continue;el.dataset.ppcStyle=ppcAppearance.style;el.dataset.ppcScheme=ppcAppearance.scheme;}if(save){try{const key=ppcAppearanceKey();if(key)localStorage.setItem(key,JSON.stringify(ppcAppearance));}catch(e){/* storage may be blocked in embedded browsers */}}}
+function ppcRestoreAppearance(){let v=null;try{const key=ppcAppearanceKey();if(key)v=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}ppcApplyAppearance(v);}
+function ppcAppearanceControls(){const box=h('div',{class:'ppc-theme-settings'}),styles=h('div',{class:'ppc-theme-options'}),colors=h('div',{class:'ppc-theme-options'}),status=h('p',{class:'mut',role:'status'});const draw=()=>{styles.replaceChildren(...PPC_APPEARANCES.map(([id,label])=>h('button',{type:'button',class:'ppc-theme-choice','aria-pressed':String(ppcAppearance.style===id),onclick:()=>{ppcApplyAppearance({...ppcAppearance,style:id},true);draw();}},label)));colors.replaceChildren(...PPC_SCHEMES.map(([id,label,a,b])=>{const sw=h('span',{class:'ppc-theme-swatch','aria-hidden':'true'});sw.style.background='linear-gradient(90deg,'+a+' 65%,'+b+' 65%)';return h('button',{type:'button',class:'ppc-theme-choice','aria-pressed':String(ppcAppearance.scheme===id),onclick:()=>{ppcApplyAppearance({...ppcAppearance,scheme:id},true);draw();}},[sw,label]);}));status.textContent='Current appearance: '+PPC_APPEARANCES.find(x=>x[0]===ppcAppearance.style)[1]+' / '+PPC_SCHEMES.find(x=>x[0]===ppcAppearance.scheme)[1];};box.append(h('h2',{text:'Interface design'}),styles,h('h2',{text:'Color scheme'}),colors,status,btn('Restore original appearance',{onclick:()=>{ppcApplyAppearance({style:'original',scheme:'original'},true);draw();}}),h('p',{class:'mut',text:'Changes apply instantly to both dashboards. Preferences are saved in this browser when storage is available. Official SOP forms and secure access retain their original design.'}));draw();return box;}
+function ppcAppearanceView(){return h('section',{class:'view',id:'v-appearance'},[h('h1',{text:'Appearance Settings'}),h('p',{class:'lead',text:'Personalize your workspace without changing its workflow.'}),ppcAppearanceControls()]);}
+function ppcRequesterAppearance(){const root=$('#rview');const existing=$('#ppc-requester-appearance');if(existing){existing.remove();return;}root.prepend(h('section',{id:'ppc-requester-appearance'},[h('h2',{text:'Appearance Settings'}),ppcAppearanceControls()]));}
+const VIEWS = [['overview', 'PPC Dashboard'], ['tests', 'PPC Dashboard TEST'], ['guide', 'Quick Start Guide'], ['published', 'Published documents'], ['missing', 'Missing PPC, need update'], ['routing', 'Completed PPC\'s Ready for Signatures'], ['updates', 'Update requests'], ['years', 'Year records'], ['appearance', 'Appearance Settings']];
 let currentView = 'overview', currentYear = null, mailSel = null, mailEv = 'routed';
 function token(r, cls) {
   const kids = [h('p', { class: 'num', text: isPending(r) ? 'PPC number pending' : r.number }), h('p', { class: 'ttl', text: r.title || 'Title not recorded' }), h('p', { class: 'who', text: (r.requestor || 'Requester not recorded') + (r.wi ? ', ' + r.wi : '') })];
@@ -586,7 +597,7 @@ function downloadCsv(list) {
   const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' })), download: 'ppc-record-' + currentYear + '.csv' }); document.body.append(a); a.click(); a.remove();
 }
 window.addEventListener('afterprint', () => document.body.classList.remove('printing-record', 'printing-wz'));
-const BUILDERS = { overview: vOverview, guide: vGuide, published: vPublished, missing: vMissing, tests: v810TestingView, routing: vRouting, updates: vUpdates, years: vYears };
+const BUILDERS = { overview: vOverview, guide: vGuide, published: vPublished, missing: vMissing, tests: v810TestingView, routing: vRouting, updates: vUpdates, years: vYears, appearance: ppcAppearanceView };
 function rebuild(id) { const old = $('#v-' + id); const fresh = BUILDERS[id](); old.replaceWith(fresh); fresh.hidden = currentView !== id; }
 function show(id) {
   if (!BUILDERS[id]) id = 'overview'; currentView = id;
@@ -623,7 +634,7 @@ function whereText(r) {
 }
 function renderRequester() {
   $('#rwho').textContent = D.user.name; banner($('#rbanner'));
-  setKids($('#rtop'), [D.can.request ? btn('New PPC request', { open: 'request', primary: true }) : null]);
+  setKids($('#rtop'), [D.can.request ? btn('New PPC request', { open: 'request', primary: true }) : null, btn('Appearance Settings',{onclick:ppcRequesterAppearance})]);
   const mine = D.mine, cnt = s => mine.filter(r => r.state === s).length;
   const row = r => h('li', null, h('button', { type: 'button', class: 'req', 'aria-pressed': String(reqSel === r), onclick: () => { reqSel = r; renderRequester(); if (window.innerWidth < 980) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, [
     h('span', { class: 'rn' }, [h('b', { text: r.number || '' }), r.number ? null : h('span', { class: 'mut', text: 'PPC number pending' }), h('br'), h('span', { class: 'mut', text: r.wi })]), h('span', { class: 'rt', text: r.title || 'Title not recorded' }), h('span', { class: 'rd', text: fmtDate(r.submitted) }), h('span', { class: 'chip2 ' + (r.state === 'Complete' ? 'c' : 'p'), text: r.state })]));
@@ -649,7 +660,7 @@ function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff()
 function showApp() {
   if (!WZ.request) initWizards();
   $('#gate').hidden = true; $('#shellStaff').hidden = D.view !== 'staff'; $('#shellReq').hidden = D.view !== 'requester';
-  document.title = APP_NAME + ', Zenni USA'; renderCurrent();
+  ppcRestoreAppearance(); document.title = APP_NAME + ', Zenni USA'; renderCurrent();
 }
 
 /* ---------- wizards (your 3-step format) ---------- */
@@ -873,7 +884,7 @@ async function boot() {
   // Data and public layout download run concurrently. No employee records are cached in browser storage.
   const bootStarted=performance.now(),early=api('bootstrap').then(data=>({data}),error=>({error}));
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8110', { credentials: 'omit' });
+    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8111', { credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
     if (!tpl || tpl.dataset.ppcVersion!=='8.1.0') throw new Error('layout version mismatch');
