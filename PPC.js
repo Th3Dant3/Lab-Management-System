@@ -3,7 +3,7 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control · V8.1.0 · UI R9";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · V8.1.0 · UI R10";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
 const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
@@ -38,6 +38,24 @@ function yearOf(s) { const m = /^(\d{4})-/.exec(s || ''); return m ? m[1] : 'No 
 /* ---------- talking to the server (google.script.run; Google already signed you in when you opened this page) ---------- */
 let D = null;
 class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+function ppcAccessRole(role) {
+  const names={ADMIN:'Administrator',DIRECTOR:'Director',SPECIALIST:'Specialist',MANAGER:'Manager',PRODUCTION_MANAGER:'Production Manager',DI_MANAGER:'D&I Manager',SAFETY_MAINTENANCE_MANAGER:'Safety & Maintenance Manager',ENGINEER_MANAGER:'Engineering Manager',SUPERVISOR:'Supervisor',PRODUCTION_SUPERVISOR:'Production Supervisor',DI_SUPERVISOR:'D&I Supervisor',MAINTENANCE_SUPERVISOR:'Maintenance Supervisor',REQUESTOR:'Requester'};
+  return names[role] || String(role||'').replace(/_/g,' ');
+}
+function ppcAccessProfile(user) {
+  if(!user || typeof user.name!=='string' || typeof user.role!=='string')return;
+  const name=user.name.trim().slice(0,150),role=ppcAccessRole(user.role).slice(0,100);
+  if(!name||!role)return;
+  for(const id of ['accessWelcome','secureWelcome']){const e=document.getElementById(id);if(e)e.textContent='Welcome, '+name;}
+  for(const id of ['accessLegend','secureRole']){const e=document.getElementById(id);if(e)e.textContent=role;}
+}
+function ppcNotifyHost(kind,user){
+  const message={ppc:kind};
+  if(user&&typeof user.name==='string'&&typeof user.role==='string')message.profile={name:user.name,role:user.role};
+  // Google may nest the actual HTML-service frame inside its own wrapper.
+  // Only deliver to the configured LMS origin, never to a wildcard origin.
+  try{let w=window;for(let i=0;i<12&&w!==w.parent;i++){w=w.parent;w.postMessage(message,PARENT_ORIGIN);}}catch(e){}
+}
 function setGate(msg, err) { const g = $('#gateStatus'); g.textContent = msg; g.classList.toggle('err', !!err); $('#retry').hidden = !err; }
 function api(action, args) {
   const started=performance.now();
@@ -55,12 +73,13 @@ function gateError(e) {
     API_OFF: 'The PPC web page is switched off by the administrator.'
   };
   setGate(m[e.code] || e.message, true);
-  $('#gate').hidden = false; $('#shellStaff').hidden = true; $('#shellReq').hidden = true;
+  $('#gate').hidden = false; $('#shellStaff').hidden = true; $('#shellReq').hidden = true; ppcNotifyHost('access-error');
 }
 async function loadApp(early) {
   setGate('Loading your PPC requests...');
   try { if(early){const r=await early;if(r.error)throw r.error;D=r.data;}else D=await api('bootstrap'); if(D.version!=='8.1.0')throw new ApiError('VERSION','PPC frontend and backend versions differ. Ask the administrator to complete the V8.1.0 deployment.'); } catch (e) { gateError(e); return; }
-  showApp();
+  ppcAccessProfile(D.user); ppcNotifyHost('profile',D.user);
+  try { showApp(); ppcNotifyHost('ready',D.user); } catch(e) { gateError(e); }
 }
 async function refresh() { D = await api('bootstrap'); reqSel = null; renderCurrent(); }
 
@@ -798,8 +817,8 @@ function lmsProblem() {
 function launcherMode() {
   const open = $('#open'); if (!open) return;
   document.title = APP_NAME + ', Zenni USA';
-  const problem = lmsProblem(), who = lmsWho();
-  $('#accessWelcome').textContent = who && !problem ? 'Welcome, ' + who : 'PPC Document Control';
+  const problem = lmsProblem();
+  $('#accessWelcome').textContent = 'Welcome';
   $('#accessLegend').textContent = problem ? 'Access unavailable' : 'Preparing your workspace';
   $('#checks').textContent = problem || 'LMS session and local access flags checked. Connecting to secure Google workspace…';
   $('#statusbar').textContent = problem ? 'Return to LMS to continue.' : 'Verifying your Google identity and PPC permissions…';
@@ -820,9 +839,23 @@ function showEmbed() {
   const wrap=h('div',{id:'embedWrap',class:'embedwrap access-loading'},[bar,frame]);
   let timer;
   const reveal = (message) => { clearTimeout(timer); launcher.hidden=true; wrap.classList.remove('access-loading'); wrap.removeAttribute('inert'); hint.textContent=message||''; };
-  const receive=e=>{if(!GOOGLE_ORIGIN.test(e.origin)||!e.data)return;if(e.data.ppc==='ready'||e.data.ppc==='access-error'){reveal(e.data.ppc==='access-error'?'See secure application message.':'');window.removeEventListener('message',receive);}};
+  const fromFrame = source => { try { let w=source; for(let i=0;w&&i<12;i++){if(w===frame.contentWindow)return true;if(w===w.parent)return false;w=w.parent;} }catch(e){} return false; };
+  const receive=e=>{
+    if(!GOOGLE_ORIGIN.test(e.origin)||!fromFrame(e.source)||!e.data)return;
+    if(e.data.ppc==='profile'||e.data.ppc==='ready'){
+      ppcAccessProfile(e.data.profile);
+      $('#checks').textContent='Google identity and PPC permissions verified.';
+      $('#statusbar').textContent='Opening your dashboard automatically…';
+    }
+    if(e.data.ppc==='ready'){reveal('');window.removeEventListener('message',receive);}
+    else if(e.data.ppc==='access-error'){
+      clearTimeout(timer);$('#statusbar').textContent='Secure access needs attention. Open the secure app directly to see the message.';
+      $('#launcher').classList.add('access-denied');
+    }
+  };
   window.addEventListener('message',receive);
-  timer=setTimeout(()=>{reveal('If Google sign-in is blocked, use Open in a new tab.');hint.classList.add('warn');window.removeEventListener('message',receive);},EMBED_TIMEOUT_MS);
+  // A slow server is not a reason to reveal a second loading screen or stop listening.
+  timer=setTimeout(()=>{$('#statusbar').textContent='Still connecting. If Google sign-in is blocked, open the secure app directly.';},EMBED_TIMEOUT_MS);
   wrap.setAttribute('inert','');document.body.append(wrap);frame.src=PPC_SECURE_URL;
 }
 /* The secure app can be framed by Google (its own wrapper) and by your LMS site, and by nobody else. If any other site frames it, it refuses to draw anything. */
@@ -834,21 +867,24 @@ function framedByStranger() {
 async function boot() {
   if (!(window.google && google.script && google.script.run)) { launcherMode(); return; }   // not inside Google's secure app: act as the launcher
   if (framedByStranger()) { document.body.textContent = 'This page can only be shown inside the Zenni LMS.'; return; }
+  const verifiedProfile=window.PPC_ACCESS_PROFILE;
+  if(verifiedProfile)ppcNotifyHost('profile',verifiedProfile);
   const bootNote = document.getElementById('boot'); if (bootNote) bootNote.remove();
   // Data and public layout download run concurrently. No employee records are cached in browser storage.
   const bootStarted=performance.now(),early=api('bootstrap').then(data=>({data}),error=>({error}));
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8109', { credentials: 'omit' });
+    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8110', { credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
     if (!tpl || tpl.dataset.ppcVersion!=='8.1.0') throw new Error('layout version mismatch');
     document.body.insertAdjacentHTML('beforeend', tpl.innerHTML);     // our own file from our own repo
-  } catch (e) { document.body.textContent = 'The page could not load its layout (' + ASSET_NAME + '.html). Check that PPC.html, PPC.css and PPC.js on GitHub are all the new versions.'; return; }
+  } catch (e) { document.body.textContent = 'The page could not load its layout (' + ASSET_NAME + '.html). Check that PPC.html, PPC.css and PPC.js on GitHub are all the new versions.'; ppcNotifyHost('access-error'); return; }
   $$('a[data-lms]').forEach(a => { a.href = LMS_URL; a.target = '_top'; });
+  ppcAccessProfile(verifiedProfile);
   $('#retry').addEventListener('click', ()=>loadApp());
   await loadApp(early);
   console.info('PPC app boot (layout + authenticated data + render)',Math.round(performance.now()-bootStarted)+' ms');
-  try { window.top.postMessage({ ppc: $('#gate').hidden ? 'ready' : 'access-error' }, PARENT_ORIGIN); } catch (e) { /* nothing to tell */ }   // carries no data; the launcher only listens to Google origins
+
 }
 async function openOwnPpc808(number){try{const v=await api('v8View',{number});const d=v.drafts.find(x=>x.number===number);if(!d)throw Error('Document unavailable.');openV805Document(d,refresh);}catch(e){const b=h('div',{class:'wz-overlay editov'},h('div',{class:'editbox'},[h('p',{text:e.message}),btn('Close',{onclick:()=>b.remove()})]));document.body.append(b);}}
 async function openV8Queue(number){
