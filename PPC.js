@@ -3,7 +3,7 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control · V8.1.0 · UI R6";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · V8.1.0 · UI R9";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
 const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
@@ -664,7 +664,7 @@ function wizard(ov, o) {
   const wz = $('.wz', ov); let step = 1, opener = null;
   const label = $('[data-label]', wz);
   function set(n, force) {
-    if (n < 1 || n > 3) return;
+    if ((o.busy && o.busy()) || n < 1 || n > 3) return;
     if (!force && n > step) { const e = step === 1 ? o.v1() : []; if (e.length) { label.textContent = e[0]; return; } }
     step = n; wz.dataset.step = n;
     $$('[data-go]', wz).forEach(b => { const k = +b.dataset.go; b.classList.toggle('on', k === n); b.classList.toggle('done', k < n); });
@@ -675,14 +675,14 @@ function wizard(ov, o) {
   $('[data-next]', wz).addEventListener('click', () => { if (step < 3) set(step + 1); else o.send(); });
   $('[data-back]', wz).addEventListener('click', () => set(step - 1, true));
   $$('[data-go]', wz).forEach(b => b.addEventListener('click', () => { const k = +b.dataset.go; if (k <= step) set(k, true); else if (k === step + 1) set(k); }));
-  const close = () => { ov.hidden = true; if (opener && opener.focus) opener.focus(); };
+  const close = () => { if (o.busy && o.busy()) return; ov.hidden = true; if (opener && opener.focus) opener.focus(); };
   $$('[data-close]', wz).forEach(b => b.addEventListener('click', close));
-  $('[data-print]', wz).addEventListener('click', () => { set(2, true); document.body.classList.add('printing-wz'); window.print(); });
+  $('[data-print]', wz).addEventListener('click', () => { if(o.busy && o.busy())return; set(2, true); document.body.classList.add('printing-wz'); window.print(); });
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
   ['input', 'change'].forEach(t => ov.addEventListener(t, () => { if (!/^Step \d of 3$/.test(label.textContent)) label.textContent = 'Step ' + step + ' of 3'; }));
   $$('form', ov).forEach(f => f.addEventListener('submit', e => e.preventDefault()));
-  return { open(btn, pre) { if (ov.id==='rqOverlay' && pre && typeof pre==='object' && pre.number) { openV805Document(pre, refresh, true); return; } opener = btn || null; ov.hidden = false; if (o.reset) o.reset(pre); set(1, true); const f = ov.querySelector('select,input'); if (f) f.focus(); } };
+  return { close, open(btn, pre) { if(o.busy && o.busy())return; if (ov.id==='rqOverlay' && pre && typeof pre==='object' && pre.number) { openV805Document(pre, refresh, true); return; } opener = btn || null; ov.hidden = false; if (o.reset) o.reset(pre); set(1, true); const f = ov.querySelector('select,input'); if (f) f.focus(); } };
 }
 function initWizards() {
   const rq = $('#rqOverlay'), ts = $('#tsOverlay'), esc = null;
@@ -725,8 +725,9 @@ function initWizards() {
   $('#rqForm').append(h('p',{class:'wz-hint',text:'Images can be attached to the numbered PPC after submitting.'}));
   const affected=h('fieldset',{id:'v8Areas',class:'v8areas'},[h('legend',{text:'Additional affected work areas'}),...D.departments.filter(d=>d.code!=='GEN').map(d=>h('label',null,[h('input',{type:'checkbox',value:d.code}),d.label])),h('small',{text:'The requesting department and departments in the WI list are included automatically. Both assigned shift supervisors must approve each affected group. Missing coverage requires Document Control review.'})]);
   $('#rqMethodWrap').before(affected); const testRefs=h('fieldset',{id:'v810Refs',class:'v8areas'}); $('#rqMethodWrap').before(testRefs);
-  let revisionDraft=null;
+  let revisionDraft=null, rqBusy=false;
   WZ.request = wizard(rq, {
+    busy:()=>rqBusy,
     l1: 'Next: Fill Request Form →', submit: () => revisionDraft?'Resubmit corrected proposal':'Submit PPC — Not Started',
     reset(pre) { v810FillRefs(testRefs); revisionDraft=pre&&pre.id?pre:null; $$('#v8Areas input').forEach(x=>x.checked=false); dept.value = ''; act.value = 'NEW'; meth.value = 'AUTO'; man.value = ''; wi.value = ''; rqPrefill = ''; $('#rqForm').reset(); rqStage.clear(); $('#rqDone').hidden = true; $('#rqDate').value = new Date().toISOString().slice(0, 10); $('#rqInit').value = D.user.name; $('#rqEmail').value = D.user.email; $('.wz-nav [data-next]', rq).disabled = false; fillEx(); if(revisionDraft){const f=revisionDraft.form;dept.value=f.department;fillEx();act.value=f.reference?'REF':'NEW';if(f.reference&&!Array.from(ex.options).some(o=>o.value===f.reference))ex.append(h('option',{value:f.reference,text:f.reference}));ex.value=f.reference||'';wi.value=f.wiNumbers||'';meth.value=f.assignment==='MANUAL'?'MANUAL':'AUTO';man.value=f.manualPpc||'';const fields={rqInit:'requestor',rqEmail:'email',rqChTitle:'title',rqDesc:'description',rqJust:'justification',rqDate:'requestDate',rqDue:'dueDate',rqMgr:'manager',rqPoc:'poc',rqType:'changeType',rqEffort:'effort',rqImpQ:'impactQuality',rqImpC:'impactCost',rqImpS:'impactSchedule',rqImpR:'impactResources',rqImpO:'impactOther'};Object.keys(fields).forEach(k=>$('#'+k).value=f[fields[k]]||'');$$('input[name=prio]',rq).forEach(el=>el.checked=el.value===f.formPriority);$$('#v8Areas input').forEach(el=>el.checked=revisionDraft.areas.includes(el.value));} rqRefresh(); },
     v1() { const e = []; if (!dept.value) e.push('Select a requesting department.'); if (act.value === 'REF' && !ex.value) e.push('Choose the reference PPC.'); if (meth.value === 'MANUAL' && !/^\d{4}-[A-Z]{2,8}-\d{3,6}-\d{1,6}$/.test(man.value.trim().toUpperCase())) e.push('Enter a manual number like 2026-SUR-246-014.'); if (/^The WI says/.test(numText())) e.push('The WI department does not match.'); return e; },
@@ -737,12 +738,25 @@ function initWizards() {
       const mm = $('#rqMiss'); mm.textContent = m.length ? 'Please complete: ' + m.join(', ') + '.' : 'All core fields are entered. Check the details, then submit.'; mm.className = m.length ? 'wz-miss' : 'wz-ok'; $('#rqDone').hidden = true;
     },
     async send() {
-      const out = $('#rqDone'), nx = $('.wz-nav [data-next]', rq); out.hidden = false; if(revisionDraft&&revisionDraft.number){out.textContent='This PPC already has a number. Open its complete document to save a revision.';return;} out.textContent = 'Saving...'; nx.disabled = true;
+      if(rqBusy)return;
+      const out = $('#rqDone'), nx = $('.wz-nav [data-next]', rq); out.hidden = false; if(revisionDraft&&revisionDraft.number){out.textContent='This PPC already has a number. Open its complete document to save a revision.';return;} out.textContent = 'Saving...'; rqBusy=true; nx.disabled = true;
+      const controls=$$('[data-back],[data-go],[data-close],[data-print]',rq); controls.forEach(b=>b.disabled=true);
+      let r;
       try {
-        const r = await api('submitRequest', { testReferences: $$('#v810Refs input:checked').map(x=>x.value), areas: $$('#v8Areas input:checked').map(x=>x.value), revisionId:revisionDraft?revisionDraft.id:'', expectedRevision:revisionDraft?revisionDraft.revision:null, ppcAction: 'NEW', reference: act.value === 'REF' ? ex.value : '', department: dept.value, wiNumbers: wi.value.trim(), assignment: meth.value, manualPpc: man.value.trim(), requestor: val('#rqInit').trim(), email: val('#rqEmail').trim(), title: val('#rqChTitle').trim(), description: val('#rqDesc'), justification: val('#rqJust'), formPriority: ($('input[name=prio]:checked', rq) || {}).value || 'Low', requestDate: val('#rqDate'), dueDate: val('#rqDue'), manager: val('#rqMgr'), poc: val('#rqPoc'), changeType: val('#rqType'), effort: val('#rqEffort'), impactQuality: val('#rqImpQ'), impactCost: val('#rqImpC'), impactSchedule: val('#rqImpS'), impactResources: val('#rqImpR'), impactOther: val('#rqImpO') });
-        out.textContent = 'Submitted: ' + r.id + '. Visible in Not Started. '+'Awaiting counterpart supervisor approval or coverage review.';
-        await refresh();
-      } catch (e) { out.textContent = e.code === 'WRITES_OFF' ? 'Saving from this page is switched off for now. Nothing was saved.' : e.message; nx.disabled = false; }
+        r = await api('submitRequest', { testReferences: $$('#v810Refs input:checked').map(x=>x.value), areas: $$('#v8Areas input:checked').map(x=>x.value), revisionId:revisionDraft?revisionDraft.id:'', expectedRevision:revisionDraft?revisionDraft.revision:null, ppcAction: 'NEW', reference: act.value === 'REF' ? ex.value : '', department: dept.value, wiNumbers: wi.value.trim(), assignment: meth.value, manualPpc: man.value.trim(), requestor: val('#rqInit').trim(), email: val('#rqEmail').trim(), title: val('#rqChTitle').trim(), description: val('#rqDesc'), justification: val('#rqJust'), formPriority: ($('input[name=prio]:checked', rq) || {}).value || 'Low', requestDate: val('#rqDate'), dueDate: val('#rqDue'), manager: val('#rqMgr'), poc: val('#rqPoc'), changeType: val('#rqType'), effort: val('#rqEffort'), impactQuality: val('#rqImpQ'), impactCost: val('#rqImpC'), impactSchedule: val('#rqImpS'), impactResources: val('#rqImpR'), impactOther: val('#rqImpO') });
+      } catch (e) {
+        rqBusy=false; controls.forEach(b=>b.disabled=false);
+        out.textContent = e.code === 'WRITES_OFF' ? 'Saving from this page is switched off for now. Nothing was saved.' : e.code==='NETWORK' ? 'Submission could not be confirmed. Check the dashboard before trying again.' : e.message;
+        nx.disabled = e.code==='NETWORK'; return;
+      }
+      // The write succeeded. A failed refresh must never be treated as a failed submission.
+      const notice='PPC '+r.id+' submitted successfully. Awaiting counterpart supervisor approval or coverage review.';
+      rqBusy=false; controls.forEach(b=>b.disabled=false); WZ.request.close(); rqBusy=true;
+      const target=()=>$(D.view==='staff'?'#banner':'#rbanner');
+      FLASH=notice; banner(target());
+      try { if(D.view==='staff')currentView='overview'; FLASH=notice; await refresh(); }
+      catch(e){FLASH=notice+' Dashboard refresh failed. Reload the page to view the saved PPC; do not submit again.';banner(target());}
+      finally{rqBusy=false;}
     }
   });
 
@@ -784,26 +798,32 @@ function lmsProblem() {
 function launcherMode() {
   const open = $('#open'); if (!open) return;
   document.title = APP_NAME + ', Zenni USA';
-  $$('[data-appname]').forEach(el => { el.textContent = APP_NAME; });
   const problem = lmsProblem(), who = lmsWho();
-  const line = (state, text) => h('div', { class: 'chk ' + state }, [h('span', { class: 'mk', 'aria-hidden': 'true', text: state === 'ok' ? '\u2713' : '\u00d7' }), h('span', { text: text })]);
-  $('#accessLegend').textContent = problem ? 'Access denied' : 'Access granted';
-  setKids($('#checks'), [problem ? line('bad', problem) : line('ok', who ? 'Welcome, ' + who + '.' : 'Welcome.')]);
-  $('#statusbar').textContent = problem ? 'Access denied' : 'Access granted';
+  $('#accessWelcome').textContent = who && !problem ? 'Welcome, ' + who : 'PPC Document Control';
+  $('#accessLegend').textContent = problem ? 'Access unavailable' : 'Preparing your workspace';
+  $('#checks').textContent = problem || 'LMS session and local access flags checked. Connecting to secure Google workspace…';
+  $('#statusbar').textContent = problem ? 'Return to LMS to continue.' : 'Verifying your Google identity and PPC permissions…';
+  $('#launcher').classList.toggle('access-denied', !!problem);
   if (problem) return;
   open.disabled = false;
-  open.addEventListener('click', () => { if (open.disabled) return; if (EMBED) showEmbed(); else window.location.assign(PPC_SECURE_URL); });
+  open.addEventListener('click', () => window.location.assign(PPC_SECURE_URL));
+  if (EMBED) showEmbed(); else window.location.assign(PPC_SECURE_URL);
 }
 
 const GOOGLE_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(google\.com|googleusercontent\.com)$/;
 function showEmbed() {
-  $('#launcher').hidden = true;
-  const hint = h('span', { class: 'embedhint', text: 'Loading the secure PPC application...' });
-  const frame = h('iframe', { id: 'ppcFrame', title: APP_NAME, src: PPC_SECURE_URL, referrerpolicy: 'no-referrer' });
+  if ($('#embedWrap')) return;
+  const launcher = $('#launcher');
+  const hint = h('span', { class: 'embedhint', text: 'Loading secure PPC…' });
+  const frame = h('iframe', { id: 'ppcFrame', title: APP_NAME, referrerpolicy: 'no-referrer' });
   const bar = h('div', { class: 'embedbar' }, [h('b', { text: APP_NAME }), hint, h('span', { class: 'grow' }), h('a', { href: PPC_SECURE_URL, target: '_blank', rel: 'noopener' }, 'Open in a new tab'), h('a', { href: 'index.html' }, 'Return to the LMS')]);
-  document.body.append(h('div', { id: 'embedWrap', class: 'embedwrap' }, [bar, frame]));
-  const timer = setTimeout(() => { hint.textContent = 'This is taking a while. If nothing appears, your browser may be blocking Google sign-in inside this page. Use "Open in a new tab".'; hint.classList.add('warn'); }, EMBED_TIMEOUT_MS);
-  window.addEventListener('message', e => { if (GOOGLE_ORIGIN.test(e.origin) && e.data && e.data.ppc === 'ready') { clearTimeout(timer); hint.textContent = ''; } });
+  const wrap=h('div',{id:'embedWrap',class:'embedwrap access-loading'},[bar,frame]);
+  let timer;
+  const reveal = (message) => { clearTimeout(timer); launcher.hidden=true; wrap.classList.remove('access-loading'); wrap.removeAttribute('inert'); hint.textContent=message||''; };
+  const receive=e=>{if(!GOOGLE_ORIGIN.test(e.origin)||!e.data)return;if(e.data.ppc==='ready'||e.data.ppc==='access-error'){reveal(e.data.ppc==='access-error'?'See secure application message.':'');window.removeEventListener('message',receive);}};
+  window.addEventListener('message',receive);
+  timer=setTimeout(()=>{reveal('If Google sign-in is blocked, use Open in a new tab.');hint.classList.add('warn');window.removeEventListener('message',receive);},EMBED_TIMEOUT_MS);
+  wrap.setAttribute('inert','');document.body.append(wrap);frame.src=PPC_SECURE_URL;
 }
 /* The secure app can be framed by Google (its own wrapper) and by your LMS site, and by nobody else. If any other site frames it, it refuses to draw anything. */
 function framedByStranger() {
@@ -818,7 +838,7 @@ async function boot() {
   // Data and public layout download run concurrently. No employee records are cached in browser storage.
   const bootStarted=performance.now(),early=api('bootstrap').then(data=>({data}),error=>({error}));
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8106', { credentials: 'omit' });
+    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8109', { credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
     if (!tpl || tpl.dataset.ppcVersion!=='8.1.0') throw new Error('layout version mismatch');
@@ -828,7 +848,7 @@ async function boot() {
   $('#retry').addEventListener('click', ()=>loadApp());
   await loadApp(early);
   console.info('PPC app boot (layout + authenticated data + render)',Math.round(performance.now()-bootStarted)+' ms');
-  try { window.top.postMessage({ ppc: 'ready' }, '*'); } catch (e) { /* nothing to tell */ }   // carries no data; the launcher only listens to Google origins
+  try { window.top.postMessage({ ppc: $('#gate').hidden ? 'ready' : 'access-error' }, PARENT_ORIGIN); } catch (e) { /* nothing to tell */ }   // carries no data; the launcher only listens to Google origins
 }
 async function openOwnPpc808(number){try{const v=await api('v8View',{number});const d=v.drafts.find(x=>x.number===number);if(!d)throw Error('Document unavailable.');openV805Document(d,refresh);}catch(e){const b=h('div',{class:'wz-overlay editov'},h('div',{class:'editbox'},[h('p',{text:e.message}),btn('Close',{onclick:()=>b.remove()})]));document.body.append(b);}}
 async function openV8Queue(number){
