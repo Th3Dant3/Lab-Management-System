@@ -6,24 +6,28 @@
 <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>True Curve / Power Issues</title>
-  <link rel="stylesheet" href="style-true-curve.css" />
+  <link rel="stylesheet" href="style-true-curve.css?v=2.5.0" />
 </head>
 <body>
+  <div id="startup-loader" role="status" aria-live="polite">
+    <div class="startup-card"><img src="zenni-logo.png" alt="Zenni"><small>ZENNI · LMS INTELLIGENCE</small><h1>True Curve / Power Issues</h1><div class="startup-progress"><i></i></div><p id="startup-text">Connecting to secure tracker…</p><div id="startup-actions" hidden><button class="control" id="startup-retry">Retry connection</button><button class="control" onclick="goBack()">Dashboard</button></div></div>
+  </div>
 
   <div class="animated-bg"></div>
 
-  <div class="container">
+  <div class="container workspace">
+<aside class="sidebar"><div class="brand"><span>TC</span><div><strong>True Curve</strong><small>QUALITY INTELLIGENCE</small></div></div><nav aria-label="Dashboard sections"><small>WORKSPACE</small><button data-page="overview" class="selected">◈ &nbsp; Overview</button><button data-page="daily">▦ &nbsp; Daily Summary</button><button data-page="materials">▥ &nbsp; Materials &amp; SKU</button><button data-page="curve">∿ &nbsp; True Curve Analysis</button><button data-page="quality">◉ &nbsp; Breakage &amp; Resolution</button><button id="manage-rx">＋ &nbsp; Manage RX</button><button data-page="investigation">⌕ &nbsp; RX Investigation</button></nav><div class="sidebar-foot">ZENNI · LMS ADMIN<br><small>Intelligence Center V2.5.0</small></div></aside><main class="workspace-main">
 
     <!-- TOP NAV -->
     <div class="top-nav">
-      <button class="back-btn" onclick="goBack()">← Dashboard</button>
+      <button class="back-btn" onclick="goBack()">← Dashboard</button><div class="nav-actions"><button id="refresh" class="control">↻ Refresh</button><button id="settings" class="control">⚙ Appearance</button></div>
     </div>
 
     <!-- HEADER -->
     <header class="header">
       <div class="header-left">
         <h1>True Curve / Power Issues</h1>
-        <p class="sub">RX Power &amp; Adjustment Tracking</p>
+        <p class="sub">RX Engineering &amp; Quality Intelligence · V2.5.0</p>
       </div>
       <div class="header-logo">
         <img src="zenni-logo.png" alt="Zenni" />
@@ -37,7 +41,7 @@
     </div>
 
     <!-- KPI -->
-    <section class="metrics">
+    <section class="metrics" id="year-metrics">
       <div class="metric"><span>Total RX</span>  <strong id="k-total">—</strong></div>
       <div class="metric"><span>Active</span>     <strong id="k-active">—</strong></div>
       <div class="metric"><span>Completed</span>  <strong id="k-completed">—</strong></div>
@@ -47,6 +51,13 @@
       <div class="metric"><span>Cancel</span>      <strong id="k-cancel">—</strong></div>
     </section>
 
+    <div id="load-status" role="status" class="load-status">Loading…</div>
+<section data-panel="overview"><div class="section-head"><h2>Year overview</h2><span>Selected year · all records</span></div><div id="charts" class="chart-grid overview-grid"></div><div id="overview-alerts"></div></section>
+<section data-panel="daily" hidden><div class="section-head"><h2>Daily summary</h2><label>Report date <input type="date" id="report-date" class="control"></label></div><p class="section-note">Received and shipped dates describe recorded events; past active backlog and daily adjustments cannot be reconstructed from a current snapshot.</p><div id="daily-content"></div></section>
+<section data-panel="materials" hidden><div class="section-head"><h2>Materials &amp; lens SKU</h2><span>Case counts, not defect rates</span></div><div id="material-charts" class="chart-grid detail-grid"></div></section>
+<section data-panel="curve" hidden><div class="section-head"><h2>True Curve analysis</h2><span>Measured minus LMS TC · no approved tolerance applied</span></div><div id="curve-charts" class="chart-grid detail-grid"></div></section>
+<section data-panel="quality" hidden><div class="section-head"><h2>Breakage &amp; resolution</h2></div><div id="quality-charts" class="chart-grid detail-grid"></div></section>
+<section data-panel="investigation" hidden><div class="section-head"><h2>RX investigation center</h2><span>Search and explore records</span><button id="add-rx" class="control">＋ Add RX</button><button id="expand-groups" class="control">Expand all</button><button id="collapse-groups" class="control">Collapse all</button></div>
     <!-- FILTER BAR -->
     <div class="filter-bar">
 
@@ -71,7 +82,7 @@
           class="search-input"
           id="search-input"
           type="text"
-          placeholder="Search RX, SKU, material…"
+          placeholder="Search RX, SKU, material, notes…"
           autocomplete="off"
         />
       </div>
@@ -93,20 +104,23 @@
             <th>Status</th>
             <th>Date Shipped</th>
             <th>Breakage #</th>
-            <th>Adjustment</th>
+            <th>Adjustment</th><th>TC Δ</th>
           </tr>
         </thead>
         <tbody id="table-body">
           <tr class="loading-row">
-            <td colspan="9"><span class="spinner"></span>Loading data…</td>
+            <td colspan="10"><span class="spinner"></span>Loading data…</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-  </div>
+  </section></main></div>
 
-  <script src="true-curve.js"></script>
+  <dialog id="appearance"><div class="section-head"><h2>Personalization center</h2><button class="control" id="close-settings">Close</button></div><label>Appearance<select id="theme-select"></select></label><div id="theme-preview" class="theme-options"></div><label>Accent color<select id="accent-select"></select></label><label>Animation<select id="motion-select"><option>Off</option><option>Subtle</option><option>Standard</option><option>Enhanced</option></select></label><p>Preferences are saved in this browser. Status colors remain semantic.</p><button class="control" id="reset-settings">Reset to original</button></dialog>
+  <dialog id="rx-detail"><div class="section-head"><h2>RX investigation</h2><button class="control" id="close-detail">Close</button></div><div id="detail-content"></div><button id="edit-rx" class="control">Edit this RX</button></dialog>
+  <dialog id="rx-editor" aria-labelledby="editor-title"><div class="section-head"><h2 id="editor-title">RX Management</h2><button class="control" id="close-editor">Close</button></div><p id="editor-state" role="status">Connecting securely…</p><div id="editor-loading" role="status"><span class="spinner"></span> <span id="editor-loading-text">Connecting securely…</span><button id="editor-retry" class="control" hidden>Retry</button></div><iframe id="editor-frame" title="Secure RX management form" referrerpolicy="no-referrer"></iframe></dialog>
+  <script src="true-curve.js?v=2.5.0"></script>
 
   <script>
     function goBack() { window.location.href = "index.html"; }
