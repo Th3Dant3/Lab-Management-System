@@ -3,9 +3,9 @@
    the secure app. (2) Loaded by Google's tiny shell inside the secure app, it is the whole dashboard. Everything about how the
    page looks and behaves lives here in GitHub. The server trusts nothing on this page: every action is re-checked against PPC_USERS and
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
-const APP_NAME = "PPC Document Control · V8.1.0 · UI R12";          // the name shown everywhere on this page. Change this one line to rename it.
+const APP_NAME = "PPC Document Control · Phase 1 RC3 TEST";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
-const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec";
+const PPC_SECURE_URL = "about:blank"; // RC3 TEST: open the separate test deployment directly; never launch production.
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
 const EMBED_TIMEOUT_MS = 15000;     // if nothing reports back by then, show how to open it in a new tab
 const PARENT_ORIGIN = "https://th3dant3.github.io";   // the only website allowed to frame the secure app
@@ -656,7 +656,7 @@ function renderRequester() {
     h('div', { class: 'cols' }, [h('div', null, [].concat(group('In progress'), group('Complete'), mine.length ? [] : [h('p', { class: 'empty', text: 'No requests found.' })], [requesterGuide()])), det])]);
   wireOpeners();
 }
-function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); const top=$(D.view==='staff'?'#topbar':'#rtop'); if(D.can.review)top.append(btn('PPC Review',{primary:true,onclick:()=>openV8Queue()}));if(D.can.supervisorApproval)top.append(btn('Counterpart Supervisor Approvals',{primary:true,onclick:()=>openV8Queue()})); v810Topbar(); }
+function renderCurrent() { if (!D) return; if (D.view === 'staff') renderStaff(); else renderRequester(); const top=$(D.view==='staff'?'#topbar':'#rtop'); if(D.can.review)top.append(btn('PPC Review',{primary:true,onclick:()=>openV8Queue()}));if(D.can.supervisorApproval)top.append(btn('Counterpart Supervisor Approvals',{primary:true,onclick:()=>openV8Queue()})); v810Topbar(); top.append(btn('Inactivity Monitor',{quiet:true,onclick:ppc820eOpen})); }
 function showApp() {
   if (!WZ.request) initWizards();
   $('#gate').hidden = true; $('#shellStaff').hidden = D.view !== 'staff'; $('#shellReq').hidden = D.view !== 'requester';
@@ -884,7 +884,7 @@ async function boot() {
   // Data and public layout download run concurrently. No employee records are cached in browser storage.
   const bootStarted=performance.now(),early=api('bootstrap').then(data=>({data}),error=>({error}));
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8112', { credentials: 'omit' });
+    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8113', { credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
     if (!tpl || tpl.dataset.ppcVersion!=='8.1.0') throw new Error('layout version mismatch');
@@ -1057,3 +1057,19 @@ if(allowed('attachEvidence')&&D.can.attach){const file=h('input',{type:'file',ac
 if(allowed('returnForCorrection')){const n=v810Field('Return reason','','textarea',true);m.body.append(section('Document Control correction',[n.node,btn('Return for correction',{onclick:()=>run('testReturn',{note:n.e.value})})]));}if(allowed('linkReference')){const p=v810Select('Reference PPC',v810Catalog(t)),n=v810Field('Reference reason','','textarea',true);m.body.append(section('Link finalized test to PPC',[p.node,n.node,btn('Link reference',{onclick:()=>run('testLink',{ppc:p.e.value,note:n.e.value})})]));}m.body.append(section('Related PPCs',[...((d.relatedPpcs||[]).concat(a.referencedBy||[])).map(x=>h('p',{text:x.ppc+' · '+(x.reason||x.source||'Linked')}))]),h('details',null,[h('summary',{text:'Revision & signature audit history ('+a.history.length+')'}),...a.history.map(x=>h('div',{class:'v810signature'},[h('span',{text:'v'+x.version+' · '+x.action+' · '+x.actor+' · '+x.at}),btn('View revision',{onclick:()=>v810OpenTest(id,x.version)})]))]),btn('Print saved SOP-06-02 / PDF',{onclick:()=>v810PrintSaved(d,a.initial,a.final,s)}));}catch(e){v810Error(m,e);}}
 function v810Topbar(){if(!D||D.view!=='staff')return;const top=$('#topbar');if(!top)return; if(currentView==='tests'){top.replaceChildren(btn('PPC Dashboard — SOP-06-01',{onclick:()=>{currentView='overview';renderCurrent();}}));}else if(top.textContent==='PPC Dashboard — SOP-06-01'){renderCurrent();}}
 boot();
+
+/* RC3: read-only production monitor and explicit synthetic test controls. */
+async function ppc820eOpen(){
+  const body=h('div',null,h('p',{class:'mut',text:'Loading inactivity records…'}));
+  const close=()=>overlay.remove();
+  const overlay=h('div',{class:'wz-overlay editov',role:'dialog','aria-modal':'true','aria-label':'Inactivity Monitor'},h('div',{class:'editbox'},[h('h2',{text:'Inactivity Monitor'}),h('p',{class:'sub',text:'Phase 1 RC3 · Isolated test release'}),body,btn('Close',{quiet:true,onclick:close})]));
+  document.body.append(overlay);
+  try{const x=await api('inactivityMonitor');if(!overlay.isConnected)return;const labels={FIRST:'First warning due',FINAL:'Final warning due',NONE:'Within first 7 days',WAIT:'Waiting for grace period',ELIGIBLE_FOR_REVIEW:'Closure review only',WAIT_PROMISED_DATE:'Waiting for promised date',REVIEW:'Manual review'};
+    const children=[h('p',{class:'warnbox',text:x.testMode?'TEST COPY — only the synthetic fixture can be closed or reopened. Its closure uses fictional warning receipts, never the production ledger. No lifecycle notifications are sent.':'Production closure and reopening disabled. Read-only view.'}),h('p',{class:'mut',text:x.scope==='DOCUMENT_CONTROL'?'Document Control view':'Your requests only'}),h('p',{text:'Warnings: '+(x.warningEnabled?x.warningMode:'Disabled')}),h('h3',{text:'Waiting for requester ('+x.rows.length+')'}),table(['PPC','Title','Days','First','Final','Next action','Earliest closure'],x.rows.map(r=>h('tr',null,[td(r.number),td(r.title),td(String(r.days)),td(r.first),td(r.final),td(labels[r.action]||r.action),td(r.earliest||'—')])),'No requester-action records.'),h('h3',{text:'Closed inactive ('+x.closed.length+')'}),table(['PPC','Revision'],x.closed.map(r=>h('tr',null,[td(r.number),td(String(r.revision))])),'No closed records.')];
+    if(x.fixture){const f=x.fixture,reason=h('textarea',{maxlength:'1000',placeholder:'Enter a reopening or decision reason'}),msg=h('p',{class:'editmsg',role:'status'}),buttons=[];let busy=false;
+      const submit=async(action,extra)=>{if(busy)return;if(action!=='inactivityTestClose'&&!reason.value.trim()){msg.textContent='Enter a reason.';return;}busy=true;buttons.forEach(b=>b.disabled=true);msg.textContent='Saving synthetic transaction…';try{await api(action,{number:f.number,revision:f.revision,cycle:f.cycle,reason:reason.value.trim(),...extra});if(overlay.isConnected){close();await refresh();ppc820eOpen();}}catch(e){msg.textContent=e.message+' — reopen the monitor before retrying.';msg.classList.add('err');}};
+      if(f.canClose)buttons.push(btn('Close synthetic PPC',{primary:true,onclick:()=>submit('inactivityTestClose',{})}));if(f.canRequest)buttons.push(btn('Request to Reopen',{primary:true,onclick:()=>submit('inactivityTestRequest',{})}));if(f.canDecide){buttons.push(btn('Approve reopening',{primary:true,onclick:()=>submit('inactivityTestDecision',{decision:'APPROVE',requestId:f.request.id})}),btn('Decline reopening',{onclick:()=>submit('inactivityTestDecision',{decision:'DECLINE',requestId:f.request.id})}));}
+      children.push(h('section',{class:'stepper'},[h('h3',{text:'Synthetic lifecycle · '+f.number}),h('p',{text:'State: '+f.state}),f.request?h('p',{text:'Pending reopening: '+f.request.reason}):null,(f.canRequest||f.canDecide)?h('label',null,['Required reason',reason]):null,h('div',{class:'actions'},buttons),msg]));}
+    setKids(body,children);
+  }catch(e){setKids(body,[h('p',{class:'warnbox',text:'Inactivity preview unavailable: '+e.message})]);}
+}
