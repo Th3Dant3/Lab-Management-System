@@ -5,7 +5,7 @@
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
 const APP_NAME = "PPC Document Control · Phase 1 RC3 TEST";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
-const PPC_SECURE_URL = "about:blank"; // OPTIONAL: replace with YOUR verified TEST /exec deployment URL only. Never use production.
+const PPC_SECURE_URL = "https://script.google.com/a/macros/zennioptical.com/s/AKfycbybKUJ9OP708EbnplRJVrGPy9aenOEz07ZOWUEPJ8PrVCQprd6X2dFTffOxxpkXsqIiFg/exec"; // Confirmed test deployment URL. Never use production.
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
 const EMBED_TIMEOUT_MS = 15000;     // if nothing reports back by then, show how to open it in a new tab
 const PARENT_ORIGIN = "https://th3dant3.github.io";   // the only website allowed to frame the secure app
