@@ -5,7 +5,7 @@
    your role. Every value that comes from the sheet is inserted with textContent, never as HTML. */
 const APP_NAME = "PPC Document Control · Phase 1 RC3 TEST";          // the name shown everywhere on this page. Change this one line to rename it.
 const LMS_URL = "https://th3dant3.github.io/Lab-Management-System/index.html";
-const PPC_SECURE_URL = "about:blank"; // RC3 TEST: open the separate test deployment directly; never launch production.
+const PPC_SECURE_URL = "about:blank"; // OPTIONAL: replace with YOUR verified TEST /exec deployment URL only. Never use production.
 const EMBED = true;                 // true: the dashboard opens INSIDE this page (the address bar stays on github.io). false: it opens in its own tab, as before.
 const EMBED_TIMEOUT_MS = 15000;     // if nothing reports back by then, show how to open it in a new tab
 const PARENT_ORIGIN = "https://th3dant3.github.io";   // the only website allowed to frame the secure app
@@ -835,6 +835,15 @@ function launcherMode() {
   $('#statusbar').textContent = problem ? 'Return to LMS to continue.' : 'Verifying your Google identity and PPC permissions…';
   $('#launcher').classList.toggle('access-denied', !!problem);
   if (problem) return;
+  // Unconfigured test launcher must not open an empty iframe or pretend to verify identity.
+  if (!/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(PPC_SECURE_URL)) {
+    $('#checks').textContent='LMS session checked. Test secure deployment URL has not been configured.';
+    $('#statusbar').textContent='Open your existing test Apps Script deployment directly, or ask the administrator to configure PPC_SECURE_URL.';
+    $('#launcher').classList.add('access-denied');
+    const progress=$('.access-progress');if(progress)progress.hidden=true;
+    const auto=$('.xp-auto');if(auto)auto.textContent='Test connection requires configuration';
+    return;
+  }
   open.disabled = false;
   open.addEventListener('click', () => window.location.assign(PPC_SECURE_URL));
   if (EMBED) showEmbed(); else window.location.assign(PPC_SECURE_URL);
@@ -884,9 +893,14 @@ async function boot() {
   // Data and public layout download run concurrently. No employee records are cached in browser storage.
   const bootStarted=performance.now(),early=api('bootstrap').then(data=>({data}),error=>({error}));
   try {
-    const res = await fetch(ASSET_BASE + ASSET_NAME + '.html?v=8113', { credentials: 'omit' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const tpl = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('template#app-layout');
+    const layoutUrl=ASSET_BASE+ASSET_NAME+'.html?v=820rc3speed1';
+    const layoutStart=performance.now();
+    const prefetched=window.PPC_LAYOUT_URL===layoutUrl&&window.PPC_LAYOUT_FLIGHT ? await window.PPC_LAYOUT_FLIGHT : null;
+    let layoutText;
+    if(prefetched&&typeof prefetched.text==='string')layoutText=prefetched.text;
+    else {const res=await fetch(layoutUrl,{credentials:'omit'});if(!res.ok)throw new Error('HTTP '+res.status);layoutText=await res.text();}
+    const tpl = new DOMParser().parseFromString(layoutText, 'text/html').querySelector('template#app-layout');
+    console.info('PPC layout timing',{waitMs:Math.round(performance.now()-layoutStart),prefetched:!!(prefetched&&typeof prefetched.text==='string')});
     if (!tpl || tpl.dataset.ppcVersion!=='8.1.0') throw new Error('layout version mismatch');
     document.body.insertAdjacentHTML('beforeend', tpl.innerHTML);     // our own file from our own repo
   } catch (e) { document.body.textContent = 'The page could not load its layout (' + ASSET_NAME + '.html). Check that PPC.html, PPC.css and PPC.js on GitHub are all the new versions.'; ppcNotifyHost('access-error'); return; }
@@ -894,7 +908,7 @@ async function boot() {
   ppcAccessProfile(verifiedProfile);
   $('#retry').addEventListener('click', ()=>loadApp());
   await loadApp(early);
-  console.info('PPC app boot (layout + authenticated data + render)',Math.round(performance.now()-bootStarted)+' ms');
+  console.info('PPC startup timing',{shellServerMs:window.PPC_SHELL_MS??null,bootMs:Math.round(performance.now()-bootStarted)});
 
 }
 async function openOwnPpc808(number){try{const v=await api('v8View',{number});const d=v.drafts.find(x=>x.number===number);if(!d)throw Error('Document unavailable.');openV805Document(d,refresh);}catch(e){const b=h('div',{class:'wz-overlay editov'},h('div',{class:'editbox'},[h('p',{text:e.message}),btn('Close',{onclick:()=>b.remove()})]));document.body.append(b);}}
